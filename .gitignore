@@ -1,0 +1,36 @@
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environments
+myenv/
+venv/
+.venv/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Django database
+db.sqlite3
+db.sqlite3.*
+
+# Media files (will be migrated to persistent AWS storage)
+media/
+
+# Temporary files
+*.bak
+*.log
+.DS_Store
+Thumbs.db
+chronova/settings_backup.py
+# Temporary preview and test files
+login_preview.html
+register_preview.html
+scratch_logo_0.png
+test_border.docx
+test_hf.docx
+test_mail.php

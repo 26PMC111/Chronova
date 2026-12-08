@@ -1,0 +1,1184 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ watch.name }} | Chronova Watches</title>
+  <meta name="description" content="{{ watch.tagline }} - Quality watch with {{ watch.movement }} movement and {{ watch.case_material }} case." />
+
+  <!-- Google Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Store Stylesheet -->
+  <link rel="stylesheet" href="{% static 'css/store.css' %}?v=12" />
+  <style>
+    .pdp-reviews-section {
+      max-width: 1440px;
+      margin: 4rem auto 2rem;
+      padding: 0 2.5rem;
+    }
+    .reviews-card {
+      background: rgba(13, 17, 24, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      padding: 3rem;
+      backdrop-filter: blur(12px);
+    }
+    .reviews-header-flex {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 2rem;
+      margin-bottom: 2.5rem;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+    }
+    .reviews-rating-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(229, 193, 88, 0.12);
+      border: 1px solid rgba(229, 193, 88, 0.3);
+      padding: 0.35rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      color: #E5C158;
+      font-weight: 600;
+      margin-bottom: 0.6rem;
+    }
+    .review-item-card {
+      background: rgba(6, 9, 14, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    .review-stars {
+      color: #E5C158;
+      letter-spacing: 2px;
+      font-size: 0.95rem;
+    }
+    .review-form-box {
+      background: rgba(6, 9, 14, 0.7);
+      border: 1px solid rgba(229, 193, 88, 0.25);
+      border-radius: 16px;
+      padding: 2rem;
+      margin-top: 2.5rem;
+    }
+
+    .variant-option-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.9rem 1.15rem;
+      border-radius: 10px;
+      background: rgba(13, 17, 24, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+    .variant-option-card:hover {
+      border-color: rgba(229, 193, 88, 0.4);
+      background: rgba(229, 193, 88, 0.03);
+    }
+    .variant-option-card.selected {
+      border-color: #E5C158;
+      background: rgba(229, 193, 88, 0.09);
+      box-shadow: 0 0 16px rgba(229, 193, 88, 0.12);
+    }
+    .pdp-qty-control-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(13, 17, 24, 0.92);
+      border: 1px solid #E5C158;
+      border-radius: 12px;
+      padding: 0.45rem 0.85rem;
+      box-shadow: 0 0 20px rgba(229, 193, 88, 0.15);
+      gap: 0.75rem;
+      box-sizing: border-box;
+    }
+    .pdp-qty-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      background: rgba(229, 193, 88, 0.15);
+      border: 1px solid rgba(229, 193, 88, 0.35);
+      color: #E5C158;
+      font-size: 1.4rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+      line-height: 1;
+    }
+    .pdp-qty-btn:hover {
+      background: #E5C158;
+      color: #06090E;
+      transform: scale(1.05);
+    }
+    .pdp-qty-info {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 60px;
+    }
+    .pdp-qty-num {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      line-height: 1;
+    }
+    .pdp-qty-sublabel {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #E5C158;
+      margin-top: 0.2rem;
+    }
+    .pdp-view-cart-link {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #E5C158;
+      text-decoration: none;
+      padding: 0.6rem 1rem;
+      border-radius: 8px;
+      background: rgba(229, 193, 88, 0.12);
+      border: 1px solid rgba(229, 193, 88, 0.3);
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .pdp-view-cart-link:hover {
+      background: #E5C158;
+      color: #06090E;
+    }
+  </style>
+</head>
+<body class="store-body">
+  {% include 'includes/flash_messages.html' %}
+
+
+  <!-- Floating Toast Notification -->
+  <div id="storeToast" class="store-toast" role="status" aria-live="polite">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E5C158" stroke-width="2">
+      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+      <polyline points="22 4 12 14.01 9 11.01"></polyline>
+    </svg>
+    <span id="storeToastMsg">Operation completed successfully</span>
+  </div>
+
+  <!-- Protected Action (Login Required) Modal -->
+  <div id="authPromptModal" class="auth-prompt-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="authPromptTitle">
+    <div class="auth-prompt-card">
+      <button type="button" class="modal-close-x" id="btnCloseAuthPrompt" aria-label="Close modal">&times;</button>
+      <div class="auth-prompt-crown">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"></path>
+        </svg>
+      </div>
+      <h3 id="authPromptTitle" class="auth-prompt-heading">Sign in to Continue</h3>
+      <p class="auth-prompt-desc">
+        Please sign in or create an account to add items to your cart, save your favorite watches, and track your orders.
+      </p>
+      <div class="auth-prompt-actions">
+        <a href="{% url 'login' %}" class="btn-prompt-login">
+          <span>Sign In to Your Account</span>
+          <span>&rarr;</span>
+        </a>
+        <a href="{% url 'register' %}" class="btn-prompt-register">
+          <span>Create Chronova Account</span>
+        </a>
+        <button type="button" id="btnCancelPrompt" class="btn-prompt-cancel">
+          Continue Browsing
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Store Navigation Header -->
+  <header class="store-header">
+    <div class="nav-container">
+
+      <!-- Brand Logo -->
+      <a href="{% url 'home' %}" class="nav-brand">
+        <div class="brand-icon-c"></div>
+        <span class="brand-text">CHRONOVA</span>
+      </a>
+
+      <!-- Center Navigation Links -->
+      <nav aria-label="Collections navigation">
+        <ul class="nav-categories">
+          <li><a href="{% url 'home' %}#catalog" class="nav-cat-link">All</a></li>
+          <li><a href="{% url 'home' %}?category=automatic#catalog" class="nav-cat-link {% if watch.category_type == 'automatic' %}active{% endif %}">Automatic</a></li>
+          <li><a href="{% url 'home' %}?category=analog#catalog" class="nav-cat-link {% if watch.category_type == 'analog' %}active{% endif %}">Analog</a></li>
+          <li><a href="{% url 'home' %}?category=smart#catalog" class="nav-cat-link {% if watch.category_type == 'smart' %}active{% endif %}">Smart</a></li>
+          <li><a href="{% url 'home' %}?category=digital#catalog" class="nav-cat-link {% if watch.category_type == 'digital' %}active{% endif %}">Digital</a></li>
+        </ul>
+      </nav>
+
+      <!-- Right Action Items -->
+      <div class="nav-actions">
+
+        <!-- Search Bar -->
+        <div class="nav-search-wrap">
+          <button type="button" class="search-icon-btn" aria-label="Search" onclick="submitDetailSearch()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </button>
+          <input
+            type="text"
+            id="navSearchInput"
+            class="nav-search-input"
+            placeholder="Search watches..."
+            onkeydown="if(event.key === 'Enter') submitDetailSearch()"
+          />
+        </div>
+
+        <!-- Wishlist Icon -->
+        <a href="{% if user.is_authenticated %}{% url 'wishlist_view' %}{% else %}javascript:void(0);{% endif %}"
+           class="nav-icon-link {% if not user.is_authenticated %}guest-protected-action{% endif %}"
+           title="Wishlist"
+           {% if not user.is_authenticated %}onclick="document.getElementById('authPromptModal').classList.add('active');"{% endif %}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+          <span id="navWishlistCount" class="badge-count">{{ wishlist_count }}</span>
+        </a>
+
+        <!-- Cart Icon -->
+        <a href="{% if user.is_authenticated %}{% url 'cart_view' %}{% else %}javascript:void(0);{% endif %}"
+           class="nav-icon-link {% if not user.is_authenticated %}guest-protected-action{% endif %}"
+           title="Cart"
+           {% if not user.is_authenticated %}onclick="document.getElementById('authPromptModal').classList.add('active');"{% endif %}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+          </svg>
+          <span id="navCartCount" class="badge-count">{{ cart_count }}</span>
+        </a>
+
+        <!-- User Authentication Status -->
+        <div class="user-auth-wrap">
+          {% if user.is_authenticated %}
+            {% if user.is_staff or user.is_superuser %}
+            <a href="{% url 'admin_dashboard' %}" class="btn-nav-login" style="padding: 0.45rem 0.85rem; font-size: 0.78rem; background: rgba(229,193,88,0.2); border: 1px solid #E5C158; color: #E5C158; font-weight: 700;">&#9881; Admin Portal</a>
+            {% endif %}
+            <a href="{% url 'my_orders' %}" class="btn-nav-login" style="padding: 0.45rem 0.85rem; font-size: 0.78rem;">Orders</a>
+            <a href="{% url 'profile' %}" class="user-logged-pill" title="My Profile & Saved Addresses" style="text-decoration: none; cursor: pointer;">
+              <span class="user-avatar-circle">{{ user.first_name|default:user.username|slice:":1"|upper }}</span>
+              <span>{{ user.first_name|default:user.username }}</span>
+            </a>
+            <a href="{% url 'logout' %}" class="btn-logout-link" title="Sign Out">Sign Out</a>
+          {% else %}
+            <a href="{% url 'login' %}" class="btn-nav-login">Log In</a>
+            <a href="{% url 'register' %}" class="btn-nav-register">Sign Up</a>
+          {% endif %}
+        </div>
+
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Product Detail Page (PDP) Main Section -->
+  <main class="pdp-main">
+
+    <!-- Breadcrumbs Navigation -->
+    <nav class="pdp-breadcrumbs" aria-label="Breadcrumb">
+      <a href="{% url 'home' %}">Home</a>
+      <span class="sep">&rsaquo;</span>
+      <a href="{% url 'home' %}#catalog">Collections</a>
+      <span class="sep">&rsaquo;</span>
+      <a href="{% url 'home' %}?category={{ watch.category_type }}#catalog">{{ watch.get_category_type_display }}</a>
+      <span class="sep">&rsaquo;</span>
+      <span class="current">{{ watch.name }}</span>
+    </nav>
+
+    <!-- Two-Column Product Layout -->
+    <div class="pdp-grid">
+
+      <!-- Left Column: Gallery & High-Res Presentation -->
+      <div class="pdp-gallery-pane">
+        <div class="pdp-gallery-card">
+          <div class="pdp-img-container">
+            <img src="{{ watch.get_image_url }}" alt="{{ watch.name }}" class="pdp-main-img" id="mainWatchImage" />
+          </div>
+          <div class="card-badges-row pdp-gallery-badges">
+            <span class="card-category-badge">{{ watch.category.name|default:watch.get_category_type_display }}</span>
+            {% if watch.collection %}
+            <span class="card-collection-badge">{{ watch.collection.name }}</span>
+            {% endif %}
+          </div>
+          <div class="pdp-ribbon-tag">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#E5C158" stroke-width="2">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+            <span>Certified Quality & Tested</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Product Details & Actions -->
+      <div class="pdp-info-pane">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; flex-wrap: wrap; gap: 0.5rem;">
+          <div class="pdp-category-eyebrow">
+            Chronova &bull; {{ watch.collection.name|default:"Signature Collection" }}
+          </div>
+          <div style="font-family: monospace; font-size: 0.82rem; color: #E5C158; background: rgba(229,193,88,0.1); padding: 0.2rem 0.6rem; border-radius: 4px; border: 1px solid rgba(229,193,88,0.2);">
+            Ref: {{ watch.model_number|default:"CRN-001" }}
+          </div>
+        </div>
+
+        <!-- Marketing / Horological Certification Tags -->
+        {% if tags %}
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.85rem;">
+          {% for t in tags %}
+          <span style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; padding: 0.25rem 0.7rem; border-radius: 4px; background: rgba(229,193,88,0.1); color: {{ t.badge_color|default:'#E5C158' }}; border: 1px solid {{ t.badge_color|default:'#E5C158' }}55;">
+            {{ t.name }}
+          </span>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <h1 class="pdp-title">{{ watch.name }}</h1>
+
+        <!-- Rating summary badge -->
+        <div class="reviews-rating-pill">
+          <span>★ {{ avg_rating }}</span>
+          <span>&bull;</span>
+          <span style="color: #CBD5E1;">{{ reviews_count }} Customer Review{{ reviews_count|pluralize }}</span>
+        </div>
+
+        <p class="pdp-tagline">{{ watch.tagline }}</p>
+
+        <!-- Stock Availability -->
+        <div class="pdp-stock-status" id="pdpStockStatusDisplay">
+          {% if watch.is_out_of_stock %}
+          <span class="pdp-stock-dot" id="pdpStockDot" style="background: #F87171; box-shadow: 0 0 8px rgba(248,113,113,0.6);"></span>
+          <span id="pdpStockStatusText" style="color: #F87171; font-weight: 700;">Out of Stock &mdash; Currently Unavailable</span>
+          {% else %}
+          <span class="pdp-stock-dot" id="pdpStockDot"></span>
+          <span id="pdpStockStatusText">In Stock &mdash; Dispatched within 24 Hours</span>
+          {% endif %}
+        </div>
+
+        <!-- Price Section -->
+        <div class="pdp-price-box">
+          <div class="pdp-price-row">
+            <span class="pdp-price-current" id="pdpPriceDisplay">Rs {{ watch.price|floatformat:2 }}</span>
+            {% if watch.discount_price and watch.discount_price > watch.price %}
+              <span class="pdp-price-original">Rs {{ watch.discount_price|floatformat:2 }}</span>
+              {% if savings %}
+                <span class="pdp-savings-badge">Save Rs {{ savings|floatformat:2 }}</span>
+              {% endif %}
+            {% endif %}
+          </div>
+          <div class="pdp-price-tax-note">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+            <span>Inclusive of all taxes &amp; free delivery across India.</span>
+          </div>
+        </div>
+
+        <!-- Product Variants Selector (Straps / Finishes) -->
+        {% if variants %}
+        <div style="margin: 1.5rem 0; background: rgba(6,9,14,0.6); padding: 1.25rem; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08);">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+            <div style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: #E5C158; font-weight: 600;">
+              Available Straps &amp; Colors
+            </div>
+            <div style="font-size: 0.75rem; color: #8591A0;">Choose your preferred configuration</div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 0.65rem;">
+            {% for var in variants %}
+            <label class="variant-option-card {% if var.stock <= 0 %}out-of-stock{% endif %} {% if forloop.first %}selected{% endif %}"
+                   id="variant-label-{{ var.id }}"
+                   onclick="selectVariant({{ var.id }}, {{ var.additional_price }}, {{ var.stock }}, '{{ var.get_image_url|escapejs }}', '{{ var.strap_type|default:watch.strap_material|escapejs }}', '{{ var.dial_color|escapejs }}')">
+              <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <input type="radio"
+                       name="product_variant"
+                       id="variant-radio-{{ var.id }}"
+                       value="{{ var.id }}"
+                       data-extra-price="{{ var.additional_price }}"
+                       data-name="{{ var.name }}"
+                       data-stock="{{ var.stock }}"
+                       data-image="{{ var.get_image_url }}"
+                       data-strap="{{ var.strap_type|default:watch.strap_material }}"
+                       data-dial="{{ var.dial_color }}"
+                       {% if forloop.first %}checked{% endif %}
+                       style="accent-color: #E5C158; width: 18px; height: 18px; cursor: pointer;"
+                       onchange="selectVariant({{ var.id }}, {{ var.additional_price }}, {{ var.stock }}, '{{ var.get_image_url|escapejs }}', '{{ var.strap_type|default:watch.strap_material|escapejs }}', '{{ var.dial_color|escapejs }}')" />
+                <img src="{{ var.get_image_url }}" alt="{{ var.name }}" style="width: 44px; height: 44px; border-radius: 8px; object-fit: cover; border: 1px solid rgba(229,193,88,0.3); flex-shrink: 0;" />
+                <div>
+                  <strong style="color: #FFFFFF; font-size: 0.9rem;">{{ var.name }}</strong>
+                  <div style="font-size: 0.76rem; color: #8591A0;">Dial: {{ var.dial_color }} &bull; Strap: {{ var.strap_type }}</div>
+                </div>
+              </div>
+              <div style="text-align: right;">
+                <div style="color: #E5C158; font-weight: 700; font-size: 0.95rem;">
+                  {% if var.additional_price > 0 %}+ Rs {{ var.additional_price|floatformat:0 }}{% else %}Included{% endif %}
+                </div>
+                {% if var.stock <= 0 %}
+                <div class="var-stock-pill" style="display: inline-block; background: rgba(239,68,68,0.18); border: 1px solid rgba(239,68,68,0.4); color: #FCA5A5; font-size: 0.72rem; padding: 2px 7px; border-radius: 4px; font-weight: 700; margin-top: 0.2rem;">
+                  Out of Stock
+                </div>
+                {% elif var.stock <= 3 %}
+                <div class="var-stock-pill" style="display: inline-block; background: rgba(245,158,11,0.18); border: 1px solid rgba(245,158,11,0.4); color: #FCD34D; font-size: 0.72rem; padding: 2px 7px; border-radius: 4px; font-weight: 600; margin-top: 0.2rem;">
+                  Only {{ var.stock }} left
+                </div>
+                {% endif %}
+                <div class="var-in-cart-indicator" id="var-in-cart-{{ var.id }}" style="font-size: 0.72rem; color: #6EE7B7; font-weight: 600; display: none; margin-top: 0.15rem;">
+                  &#10003; In Cart (<span id="var-in-cart-qty-{{ var.id }}">0</span>)
+                </div>
+              </div>
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Action Buttons (Add to Cart / Quantity Controller & Wishlist) -->
+        <div class="pdp-actions-row">
+          <div id="pdpCartActionBox" style="flex: 1.5; display: flex; align-items: stretch;">
+
+            <!-- Add to Cart Initial Button -->
+            <button type="button"
+                    id="pdpAddToCartBtn"
+                    class="pdp-btn-acquire"
+                    onclick="pdpAddCurrentVariantToCart()"
+                    style="width: 100%;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="9" cy="21" r="1"></circle>
+                <circle cx="20" cy="21" r="1"></circle>
+                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+              </svg>
+              <span id="pdpAddToCartBtnText">Add to Cart</span>
+            </button>
+
+            <!-- Quantity Upgrade Controller (Transforms into this when in cart) -->
+            <div id="pdpQtyController" class="pdp-qty-control-box" style="display: none; width: 100%;">
+              <button type="button" class="pdp-qty-btn" onclick="pdpAdjustQuantity(-1)" title="Decrease quantity">−</button>
+              <div class="pdp-qty-info">
+                <span class="pdp-qty-num" id="pdpQtyNumber">1</span>
+                <span class="pdp-qty-sublabel">in cart</span>
+              </div>
+              <button type="button" class="pdp-qty-btn" onclick="pdpAdjustQuantity(1)" title="Increase quantity">+</button>
+              <a href="{% url 'cart_view' %}" class="pdp-view-cart-link" title="Go to Shopping Cart">View Cart &rarr;</a>
+            </div>
+
+          </div>
+
+          <button type="button"
+                  id="pdpWishlistBtn"
+                  class="pdp-btn-wishlist {% if is_wishlisted %}active{% endif %}"
+                  data-watch-id="{{ watch.id }}"
+                  data-watch-name="{{ watch.name }}">
+            <svg width="18" height="18" viewBox="0 0 24 24"
+                 fill="{% if is_wishlisted %}#EF4444{% else %}none{% endif %}"
+                 stroke="currentColor" stroke-width="2">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+            </svg>
+            <span id="pdpWishlistText">{% if is_wishlisted %}Saved to Wishlist{% else %}Add to Wishlist{% endif %}</span>
+          </button>
+        </div>
+
+        <!-- About this Watch / Description -->
+        <h3 class="pdp-section-heading">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E5C158" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+          About this Watch
+        </h3>
+        <div class="pdp-description-body">
+          {{ watch.description }}
+        </div>
+
+        <!-- Technical Specifications Matrix -->
+        <h3 class="pdp-section-heading">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E5C158" stroke-width="2">
+            <line x1="4" y1="21" x2="4" y2="14"></line>
+            <line x1="4" y1="10" x2="4" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12" y2="3"></line>
+            <line x1="20" y1="21" x2="20" y2="16"></line>
+            <line x1="20" y1="12" x2="20" y2="3"></line>
+          </svg>
+          Technical Specifications
+        </h3>
+
+        <div class="pdp-specs-grid">
+          <div class="pdp-spec-card">
+            <div class="pdp-spec-lbl">Calibre Movement</div>
+            <div class="pdp-spec-val">{{ watch.movement|default:watch.movement_type }}</div>
+          </div>
+          <div class="pdp-spec-card">
+            <div class="pdp-spec-lbl">Case Material</div>
+            <div class="pdp-spec-val">{{ watch.case_material }}</div>
+          </div>
+          <div class="pdp-spec-card">
+            <div class="pdp-spec-lbl">Glass / Crystal</div>
+            <div class="pdp-spec-val">{{ watch.dial_glass|default:watch.glass_type }}</div>
+          </div>
+          <div class="pdp-spec-card">
+            <div class="pdp-spec-lbl">Water Resistance</div>
+            <div class="pdp-spec-val">{{ watch.water_resistance }}</div>
+          </div>
+          <div class="pdp-spec-card">
+            <div class="pdp-spec-lbl">Case Diameter</div>
+            <div class="pdp-spec-val">{{ watch.case_diameter|default:watch.dial_size_mm|default:"42" }} mm</div>
+          </div>
+          <div class="pdp-spec-card">
+            <div class="pdp-spec-lbl">Case Thickness</div>
+            <div class="pdp-spec-val">{{ watch.case_thickness_mm|default:"11.5" }} mm</div>
+          </div>
+          <div class="pdp-spec-card">
+            <div class="pdp-spec-lbl">Dial Color / Finish</div>
+            <div class="pdp-spec-val" id="specDialColor">{% if variants and variants.first %}{{ variants.first.dial_color }}{% else %}{{ watch.dial_color|default:"Sunburst / Guilloché" }}{% endif %}</div>
+          </div>
+          <div class="pdp-spec-card">
+            <div class="pdp-spec-lbl">Strap Material</div>
+            <div class="pdp-spec-val" id="specStrapMaterial">{% if variants and variants.first %}{{ variants.first.strap_type|default:watch.strap_material }}{% else %}{{ watch.strap_material|default:"Alligator Leather / Steel" }}{% endif %}</div>
+          </div>
+          <div class="pdp-spec-card">
+            <div class="pdp-spec-lbl">Gender</div>
+            <div class="pdp-spec-val">{{ watch.get_gender_display|default:"Unisex" }}</div>
+          </div>
+          <div class="pdp-spec-card">
+            <div class="pdp-spec-lbl">Movement Warranty</div>
+            <div class="pdp-spec-val">{{ watch.warranty_years|default:"5" }} Years</div>
+          </div>
+          <div class="pdp-spec-card">
+            <div class="pdp-spec-lbl">Power Reserve</div>
+            <div class="pdp-spec-val">{{ watch.power_reserve|default:"48 Hours / Continuous Rotor" }}</div>
+          </div>
+        </div>
+
+        <!-- Trust & Guarantees -->
+        <div class="pdp-trust-grid">
+          <div class="pdp-trust-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+            <div>
+              <div class="pdp-trust-title">{{ watch.warranty_years|default:"5" }}-Year Movement Warranty</div>
+              <div class="pdp-trust-sub">Certified global servicing &amp; parts protection</div>
+            </div>
+          </div>
+
+          <div class="pdp-trust-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+              <rect x="1" y="3" width="15" height="13"></rect>
+              <polygon points="16 8 20 8 23 11 23 16 16 16 8"></polygon>
+              <circle cx="5.5" cy="18.5" r="2.5"></circle>
+              <circle cx="18.5" cy="18.5" r="2.5"></circle>
+            </svg>
+            <div>
+              <div class="pdp-trust-title">Free Express Delivery</div>
+              <div class="pdp-trust-sub">Safe delivery to your doorstep across India</div>
+            </div>
+          </div>
+
+          <div class="pdp-trust-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            <div>
+              <div class="pdp-trust-title">30-Day Easy Returns</div>
+              <div class="pdp-trust-sub">Free returns and size adjustments</div>
+            </div>
+          </div>
+
+          <div class="pdp-trust-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+              <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+            <div>
+              <div class="pdp-trust-title">100% Original Chronova Watch</div>
+              <div class="pdp-trust-sub">Direct with authenticity certificate</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Patron Reviews Section -->
+  <section class="pdp-reviews-section">
+    <div class="reviews-card">
+      <div class="reviews-header-flex">
+        <div>
+          <div style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.2em; color: #E5C158; font-weight: 600; margin-bottom: 0.35rem;">Customer Feedback</div>
+          <h2 style="font-family: var(--font-serif); font-size: 2.2rem; color: #FFFFFF; margin: 0;">Customer Reviews</h2>
+        </div>
+        <div style="text-align: right;">
+          <div style="font-size: 2.4rem; font-weight: 700; color: #E5C158; line-height: 1;">{{ avg_rating }} <span style="font-size: 1.5rem;">/ 5.0</span></div>
+          <div class="review-stars" style="margin-top: 0.3rem;">★★★★★</div>
+          <div style="font-size: 0.8rem; color: #8591A0; margin-top: 0.2rem;">Based on {{ reviews_count }} customer review{{ reviews_count|pluralize }}</div>
+        </div>
+      </div>
+
+      <!-- Existing Reviews List -->
+      <div style="margin-bottom: 2.5rem;">
+        {% for rev in reviews %}
+        <div class="review-item-card">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.5rem;">
+            <div>
+              <span class="review-stars">
+                {% if rev.rating == 5 %}★★★★★{% elif rev.rating == 4 %}★★★★☆{% elif rev.rating == 3 %}★★★☆☆{% elif rev.rating == 2 %}★★☆☆☆{% else %}★☆☆☆☆{% endif %}
+              </span>
+              <strong style="color: #FFFFFF; margin-left: 0.75rem; font-size: 1rem;">{{ rev.title|default:"Exquisite Timepiece" }}</strong>
+            </div>
+            <span style="font-size: 0.8rem; color: #64748B;">{{ rev.created_at|date:"d M Y" }}</span>
+          </div>
+          <p style="color: #CBD5E1; font-size: 0.92rem; line-height: 1.6; margin: 0.5rem 0;">
+            {{ rev.comment }}
+          </p>
+          <div style="font-size: 0.78rem; color: #E5C158;">
+            By {{ rev.customer.first_name|default:rev.customer.username }} &bull; Verified Buyer
+          </div>
+        </div>
+        {% empty %}
+        <div style="text-align: center; padding: 2.5rem; background: rgba(6, 9, 14, 0.4); border-radius: 12px; color: #8591A0;">
+          <p style="margin: 0; font-size: 0.95rem;">No reviews yet for this watch. Be the first to share your review!</p>
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- Submit Review Form -->
+      <div class="review-form-box">
+        <h3 style="font-family: var(--font-serif); font-size: 1.5rem; color: #FFFFFF; margin-bottom: 1rem;">
+          {% if user_review %}Update Your Review{% else %}Write a Review{% endif %}
+        </h3>
+
+        {% if user.is_authenticated %}
+        <form method="POST" action="{% url 'submit_review' watch.id %}">
+          {% csrf_token %}
+          <div style="display: grid; grid-template-columns: 180px 1fr; gap: 1.5rem; margin-bottom: 1.25rem;">
+            <div>
+              <label style="display: block; font-size: 0.8rem; text-transform: uppercase; color: #CBD5E1; margin-bottom: 0.4rem;">Rating</label>
+              <select name="rating" style="width: 100%; background: #06090E; border: 1px solid rgba(255,255,255,0.15); color: #E5C158; border-radius: 8px; padding: 0.75rem; font-weight: 600;">
+                <option value="5" {% if user_review and user_review.rating == 5 %}selected{% endif %}>&#9733;&#9733;&#9733;&#9733;&#9733; (5 - Excellent)</option>
+                <option value="4" {% if user_review and user_review.rating == 4 %}selected{% endif %}>&#9733;&#9733;&#9733;&#9733;&#9734; (4 - Very Good)</option>
+                <option value="3" {% if user_review and user_review.rating == 3 %}selected{% endif %}>&#9733;&#9733;&#9733;&#9734;&#9734; (3 - Good)</option>
+                <option value="2" {% if user_review and user_review.rating == 2 %}selected{% endif %}>&#9733;&#9733;&#9734;&#9734;&#9734; (2 - Fair)</option>
+                <option value="1" {% if user_review and user_review.rating == 1 %}selected{% endif %}>&#9733;&#9734;&#9734;&#9734;&#9734; (1 - Poor)</option>
+              </select>
+            </div>
+            <div>
+              <label style="display: block; font-size: 0.8rem; text-transform: uppercase; color: #CBD5E1; margin-bottom: 0.4rem;">Review Title</label>
+              <input type="text" name="title" required placeholder="E.g., Great watch, stylish and very comfortable" value="{{ user_review.title }}" style="width: 100%; background: #06090E; border: 1px solid rgba(255,255,255,0.15); color: #FFFFFF; border-radius: 8px; padding: 0.75rem; box-sizing: border-box;" />
+            </div>
+          </div>
+
+          <div style="margin-bottom: 1.25rem;">
+            <label style="display: block; font-size: 0.8rem; text-transform: uppercase; color: #CBD5E1; margin-bottom: 0.4rem;">Your Review *</label>
+            <textarea name="comment" rows="3" required placeholder="Share your experience with this watch, build quality, comfort, etc..." style="width: 100%; background: #06090E; border: 1px solid rgba(255,255,255,0.15); color: #FFFFFF; border-radius: 8px; padding: 0.75rem; box-sizing: border-box;">{{ user_review.comment }}</textarea>
+          </div>
+
+          <button type="submit" class="btn-hero-primary" style="padding: 0.85rem 1.75rem;">
+            Submit Review &rarr;
+          </button>
+        </form>
+        {% else %}
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+          <span style="color: #CBD5E1; font-size: 0.92rem;">Please sign in to write a review.</span>
+          <a href="{% url 'login' %}?next={{ request.path }}" class="btn-hero-primary" style="text-decoration: none; display: inline-flex;">
+            Sign In to Review &rarr;
+          </a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <!-- Similar Products Section (Scroll Down like Amazon) -->
+  <section class="pdp-similar-section">
+    <div class="pdp-similar-header">
+      <div class="pdp-similar-eyebrow">Horological Pairings</div>
+      <h2 class="pdp-similar-title">Similar Masterpieces</h2>
+      <p class="pdp-similar-sub">Customers who viewed this watch also looked at these.</p>
+    </div>
+
+    <!-- Similar Watches Grid -->
+    <div class="watch-grid">
+      {% for sim in similar_watches %}
+      <a href="{% url 'watch_detail' sim.id %}"
+         class="watch-card"
+         data-id="{{ sim.id }}"
+         data-name="{{ sim.name }}"
+         style="text-decoration: none; color: inherit; display: flex; flex-direction: column;">
+
+        <div class="card-image-wrap">
+          <img src="{{ sim.get_image_url }}" alt="{{ sim.name }}" loading="lazy" />
+          <div class="card-badges-row">
+            <span class="card-category-badge">{{ sim.category.name|default:sim.get_category_type_display }}</span>
+            {% if sim.collection %}
+            <span class="card-collection-badge">{{ sim.collection.name }}</span>
+            {% endif %}
+          </div>
+
+          <!-- Wishlist Heart Button -->
+          <button type="button"
+                  class="card-wishlist-btn {% if sim.id in wishlist_ids %}active{% endif %}"
+                  data-watch-id="{{ sim.id }}"
+                  data-watch-name="{{ sim.name }}"
+                  title="Save to Wishlist"
+                  onclick="event.preventDefault(); event.stopPropagation();">
+            <svg width="18" height="18" viewBox="0 0 24 24"
+                 fill="{% if sim.id in wishlist_ids %}#EF4444{% else %}none{% endif %}"
+                 stroke="currentColor" stroke-width="2">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+            </svg>
+          </button>
+
+          <!-- Hover overlay hint -->
+          <div class="card-click-overlay">
+            <span class="card-overlay-hint">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              Explore Timepiece
+            </span>
+          </div>
+        </div>
+
+        <!-- Minimal info: tagline, name, price only -->
+        <div class="card-content card-content-minimal">
+          <div class="card-tagline">{{ sim.tagline }}</div>
+          <h3 class="card-name">{{ sim.name }}</h3>
+          <div class="card-price-row">
+            <span class="price-current">Rs {{ sim.price|floatformat:2 }}</span>
+            {% if sim.original_price %}
+            <span class="price-original">Rs {{ sim.original_price|floatformat:2 }}</span>
+            {% endif %}
+          </div>
+        </div>
+
+      </a>
+      {% empty %}
+      <p style="color: #718096; font-size: 0.95rem;">Explore our complete catalog for more handcrafted timepieces.</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Store Footer -->
+  <footer class="store-footer">
+    <div style="max-width: 1440px; margin: 0 auto; display: grid; grid-template-columns: 2fr repeat(3, 1fr); gap: 3rem; margin-bottom: 3rem;">
+      <div>
+        <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem;">
+          <div class="brand-icon-c" style="width: 24px; height: 24px;"></div>
+          <span style="font-family: var(--font-serif); font-size: 1.6rem; letter-spacing: 0.15em; color: #FFFFFF; font-weight: 500;">CHRONOVA</span>
+        </div>
+        <p style="font-size: 0.88rem; color: #8290A4; line-height: 1.7; max-width: 320px;">
+          Crafting timepieces where architectural engineering meets aesthetic mastery. Regulated to Swiss standards, assembled for generations.
+        </p>
+      </div>
+
+      <div>
+        <div style="font-size: 0.82rem; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; color: #FFFFFF; margin-bottom: 1.25rem;">Collections</div>
+        <ul style="list-style: none; display: flex; flex-direction: column; gap: 0.65rem; font-size: 0.85rem; color: #8290A4;">
+          <li><a href="{% url 'home' %}?category=automatic#catalog" style="color: inherit; text-decoration: none;">Automatic Skeleton</a></li>
+          <li><a href="{% url 'home' %}?category=analog#catalog" style="color: inherit; text-decoration: none;">Analog Chronographs</a></li>
+          <li><a href="{% url 'home' %}?category=smart#catalog" style="color: inherit; text-decoration: none;">Apex Smart Connected</a></li>
+          <li><a href="{% url 'home' %}?category=digital#catalog" style="color: inherit; text-decoration: none;">Matrix Titanium Digital</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <div style="font-size: 0.82rem; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; color: #FFFFFF; margin-bottom: 1.25rem;">Customer Service</div>
+        <ul style="list-style: none; display: flex; flex-direction: column; gap: 0.65rem; font-size: 0.85rem; color: #8290A4;">
+          <li>Free Express Delivery</li>
+          <li>5-Year Global Warranty</li>
+          <li>Movement Servicing &amp; Care</li>
+          <li>Concierge: support@chronova.luxury</li>
+        </ul>
+      </div>
+
+      <div>
+        <div style="font-size: 0.82rem; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; color: #FFFFFF; margin-bottom: 1.25rem;">My Account</div>
+        <ul style="list-style: none; display: flex; flex-direction: column; gap: 0.65rem; font-size: 0.85rem; color: #8290A4;">
+          {% if user.is_authenticated %}
+            <li><a href="{% url 'cart_view' %}" style="color: inherit; text-decoration: none;">Shopping Cart</a></li>
+            <li><a href="{% url 'wishlist_view' %}" style="color: inherit; text-decoration: none;">Wishlist</a></li>
+            <li><a href="{% url 'my_orders' %}" style="color: inherit; text-decoration: none;">My Orders</a></li>
+            <li><a href="{% url 'logout' %}" style="color: inherit; text-decoration: none;">Sign Out</a></li>
+          {% else %}
+            <li><a href="{% url 'login' %}" style="color: inherit; text-decoration: none;">Sign In</a></li>
+            <li><a href="{% url 'register' %}" style="color: inherit; text-decoration: none;">Sign Up</a></li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+
+    <div style="max-width: 1440px; margin: 0 auto; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 1.5rem; display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; color: #546075; flex-wrap: wrap; gap: 1rem;">
+      <div>&copy; 2026 Chronova Luxury Timepieces Inc. All rights reserved.</div>
+      <div>Designed with Precision &bull; Direct-to-Consumer Horology</div>
+    </div>
+  </footer>
+
+  <script>
+    function submitDetailSearch() {
+      const q = document.getElementById('navSearchInput').value.trim();
+      if (q) {
+        window.location.href = "{% url 'home' %}?search=" + encodeURIComponent(q) + "#catalog";
+      }
+    }
+  </script>
+
+  <!-- Store JavaScript Controller -->
+  <script src="{% static 'js/store.js' %}?v=30"></script>
+  <script>
+    // Sync authentication and cart state when returning via browser back/forward
+    window.addEventListener('pageshow', function(event) {
+      if (event.persisted || (window.performance && window.performance.getEntriesByType && window.performance.getEntriesByType('navigation')[0] && window.performance.getEntriesByType('navigation')[0].type === 'back_forward')) {
+        window.location.reload();
+      }
+    });
+  </script>
+
+  <script>
+    // In-memory cart items map for this watch: { [variantId]: { item_id, quantity, subtotal } }
+    let pdpCartMap = {};
+    try {
+      pdpCartMap = JSON.parse('{{ cart_items_data_json|escapejs }}');
+    } catch (e) {
+      pdpCartMap = {};
+    }
+
+    const baseWatchPrice = parseFloat("{{ watch.price }}") || 0;
+
+    function showStoreToast(message, isGold = true) {
+      if (typeof window.showStoreToast === 'function') {
+        window.showStoreToast(message, isGold);
+        return;
+      }
+      const t = document.getElementById('storeToast');
+      const tm = document.getElementById('storeToastMsg');
+      if (!t || !tm) return;
+      tm.textContent = message;
+      t.classList.add('active');
+      setTimeout(() => { t.classList.remove('active'); }, 3500);
+    }
+
+    function getSelectedVariantKey() {
+      const checked = document.querySelector('input[name="product_variant"]:checked');
+      return checked ? String(checked.value) : 'none';
+    }
+
+    function selectVariant(varId, extraPrice, stock, imgUrl, strapType, dialColor) {
+      // 1. Check matching radio
+      const radio = document.getElementById(`variant-radio-${varId}`) || document.querySelector(`input[name="product_variant"][value="${varId}"]`);
+      if (radio) radio.checked = true;
+
+      const currentStock = parseInt(stock !== undefined ? stock : (radio && radio.dataset.stock !== undefined ? radio.dataset.stock : '{{ watch.stock|default:0 }}'), 10);
+
+      // 2. Highlight card
+      document.querySelectorAll('.variant-option-card').forEach(c => c.classList.remove('selected'));
+      const lbl = document.getElementById(`variant-label-${varId}`);
+      if (lbl) lbl.classList.add('selected');
+
+      // 3. Dynamic variant image swap
+      const targetImg = imgUrl || (radio && radio.dataset.image);
+      const mainImg = document.getElementById('mainWatchImage');
+      if (mainImg && targetImg) {
+        mainImg.src = targetImg;
+      }
+
+      // 4. Update Technical Specifications (Strap Material & Dial Color)
+      const targetStrap = strapType || (radio && radio.dataset.strap);
+      const strapElem = document.getElementById('specStrapMaterial');
+      if (strapElem && targetStrap) {
+        strapElem.textContent = targetStrap;
+      }
+
+      const targetDial = dialColor || (radio && radio.dataset.dial);
+      const dialElem = document.getElementById('specDialColor');
+      if (dialElem && targetDial) {
+        dialElem.textContent = targetDial;
+      }
+
+      // 5. Update dynamic price display
+      const priceDisplay = document.getElementById('pdpPriceDisplay');
+      if (priceDisplay) {
+        const total = baseWatchPrice + (parseFloat(extraPrice) || 0);
+        priceDisplay.textContent = 'Rs ' + total.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      // 6. Update stock status dot and description
+      const stockDot = document.getElementById('pdpStockDot');
+      const stockText = document.getElementById('pdpStockStatusText');
+      if (currentStock <= 0) {
+        if (stockDot) {
+          stockDot.style.background = '#F87171';
+          stockDot.style.boxShadow = '0 0 8px rgba(248,113,113,0.6)';
+        }
+        if (stockText) {
+          stockText.innerHTML = '<span style="color: #F87171; font-weight: 700;">This Variant is Out of Stock</span>';
+        }
+      } else {
+        if (stockDot) {
+          stockDot.style.background = currentStock <= 3 ? '#F59E0B' : '#10B981';
+          stockDot.style.boxShadow = currentStock <= 3 ? '0 0 8px rgba(245,158,11,0.6)' : '0 0 8px rgba(16,185,129,0.5)';
+        }
+        if (stockText) {
+          if (currentStock <= 3) {
+            stockText.innerHTML = `<span style="color: #FCD34D; font-weight: 600;">Only ${currentStock} unit(s) left in stock &mdash; Order soon</span>`;
+          } else {
+            stockText.innerHTML = `<span>In Stock (${currentStock} units) &mdash; Dispatched within 24 Hours</span>`;
+          }
+        }
+      }
+
+      // 7. Update cart / quantity buttons state
+      updatePdpCartState(currentStock);
+    }
+
+    // Compatibility alias
+    function onVariantChange(varId, extraPrice, stock, imgUrl, strapType, dialColor) {
+      selectVariant(varId, extraPrice, stock, imgUrl, strapType, dialColor);
+    }
+
+    function updatePdpCartState(stockOverride) {
+      const checked = document.querySelector('input[name="product_variant"]:checked');
+      const currentStock = stockOverride !== undefined ? stockOverride : (checked && checked.dataset.stock !== undefined ? parseInt(checked.dataset.stock, 10) : parseInt('{{ watch.stock|default:0 }}', 10));
+
+      const key = getSelectedVariantKey();
+      const existing = pdpCartMap[key];
+
+      const addBtn = document.getElementById('pdpAddToCartBtn');
+      const btnText = document.getElementById('pdpAddToCartBtnText');
+      const qtyCtrl = document.getElementById('pdpQtyController');
+      const qtyNum = document.getElementById('pdpQtyNumber');
+
+      if (currentStock <= 0) {
+        // Variant is out of stock -> disable button and show "Out of Stock"
+        if (qtyCtrl) qtyCtrl.style.display = 'none';
+        if (addBtn) {
+          addBtn.style.display = 'inline-flex';
+          addBtn.disabled = true;
+          addBtn.classList.add('out-of-stock-btn');
+        }
+        if (btnText) btnText.textContent = 'Out of Stock';
+      } else if (existing && existing.quantity > 0) {
+        // This variant is in the cart -> Show quantity upgrade controller
+        if (addBtn) {
+          addBtn.style.display = 'none';
+          addBtn.classList.remove('out-of-stock-btn');
+        }
+        if (qtyCtrl) qtyCtrl.style.display = 'flex';
+        if (qtyNum) qtyNum.textContent = existing.quantity;
+      } else {
+        // This variant is NOT in the cart -> Show Add to Cart button cleanly reset
+        if (qtyCtrl) qtyCtrl.style.display = 'none';
+        if (addBtn) {
+          addBtn.style.display = 'inline-flex';
+          addBtn.disabled = false;
+          addBtn.classList.remove('out-of-stock-btn');
+        }
+        if (btnText) {
+          btnText.textContent = 'Add to Cart';
+        }
+      }
+
+      // Update variant in-cart badges across all cards
+      document.querySelectorAll('.var-in-cart-indicator').forEach(ind => ind.style.display = 'none');
+      for (const [vKey, item] of Object.entries(pdpCartMap)) {
+        if (vKey !== 'none' && item && item.quantity > 0) {
+          const ind = document.getElementById(`var-in-cart-${vKey}`);
+          const qSpan = document.getElementById(`var-in-cart-qty-${vKey}`);
+          if (ind) {
+            ind.style.display = 'block';
+            if (qSpan) qSpan.textContent = item.quantity;
+          }
+        }
+      }
+    }
+
+    async function pdpAddCurrentVariantToCart() {
+      const checked = document.querySelector('input[name="product_variant"]:checked');
+      const varId = checked ? checked.value : '';
+      const stock = checked && checked.dataset.stock !== undefined ? parseInt(checked.dataset.stock, 10) : parseInt('{{ watch.stock|default:0 }}', 10);
+      const watchId = '{{ watch.id }}';
+
+      if (stock <= 0) {
+        showStoreToast('This timepiece variant is currently out of stock.', false);
+        return;
+      }
+
+      const key = varId ? String(varId) : 'none';
+      const existing = pdpCartMap[key];
+      const existingQty = existing ? existing.quantity : 0;
+      const maxAllowed = Math.min(5, stock);
+      if (existingQty + 1 > maxAllowed) {
+        if (stock < 5) {
+          showStoreToast(`Cannot add more. Only ${stock} unit(s) available in stock.`, false);
+        } else {
+          showStoreToast(`Maximum purchase limit is 5 watches.`, false);
+        }
+        return;
+      }
+
+      const addBtn = document.getElementById('pdpAddToCartBtn');
+      const btnText = document.getElementById('pdpAddToCartBtnText');
+      if (addBtn) addBtn.disabled = true;
+      if (btnText) btnText.textContent = 'Adding...';
+
+      const formData = new FormData();
+      if (varId) formData.append('variant_id', varId);
+      formData.append('quantity', 1);
+
+      try {
+        const res = await fetch(`/api/cart/add/${watchId}/`, {
+          method: 'POST',
+          headers: {
+            'X-CSRFToken': getCookie('csrftoken'),
+            'X-Requested-With': 'XMLHttpRequest'
+          },
+          body: formData
+        });
+
+        if (res.status === 401) {
+          if (typeof window.openAuthPromptModal === 'function') {
+            window.openAuthPromptModal('Please sign in or create an account to add this watch to your cart.');
+          } else {
+            window.location.href = "{% url 'login' %}?next=" + encodeURIComponent(window.location.pathname);
+          }
+          return;
+        }
+
+        let data;
+        try {
+          data = await res.json();
+        } catch (jsonErr) {
+          console.error('Add to cart: server returned non-JSON response, status=' + res.status);
+          showStoreToast('Server error while adding to cart. Please try again.', false);
+          return;
+        }
+        if (data.success) {
+          pdpCartMap[key] = {
+            item_id: data.cart_item_id,
+            quantity: data.quantity,
+            subtotal: data.item_subtotal
+          };
+          updatePdpCartState();
+          const navCart = document.getElementById('navCartCount');
+          if (navCart) navCart.textContent = data.cart_count;
+          showStoreToast(data.message || 'Added to cart!', true);
+        } else {
+          showStoreToast(data.message || 'Unable to add watch to cart.', false);
+        }
+      } catch (err) {
+        console.error('Add to cart network error:', err);
+        showStoreToast('Network error. Please check your connection and try again.', false);
+      } finally {
+        updatePdpCartState();
+      }
+    }
+
+    async function pdpAdjustQuantity(delta) {
+      const key = getSelectedVariantKey();
+      const existing = pdpCartMap[key];
+      if (!existing) return;
+
+      const checked = document.querySelector('input[name="product_variant"]:checked');
+      const stock = checked && checked.dataset.stock !== undefined ? parseInt(checked.dataset.stock, 10) : parseInt('{{ watch.stock|default:0 }}', 10);
+      const maxAllowed = Math.min(5, stock);
+
+      if (delta > 0 && existing.quantity + 1 > maxAllowed) {
+        if (stock < 5) {
+          showStoreToast(`Cannot add more. Only ${stock} unit(s) available in stock.`, false);
+        } else {
+          showStoreToast(`Maximum limit reached. You can add and purchase a maximum of 5 watches.`, false);
+        }
+        return;
+      }
+
+      const action = delta > 0 ? 'increase' : 'decrease';
+      try {
+        const res = await fetch('/api/cart/update/', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken'),
+            'X-Requested-With': 'XMLHttpRequest'
+          },
+          body: JSON.stringify({
+            item_id: existing.item_id,
+            action: action
+          })
+        });
+
+        const data = await res.json();
+        if (data.success) {
+          if (data.quantity <= 0) {
+            delete pdpCartMap[key];
+          } else {
+            pdpCartMap[key].quantity = data.quantity;
+            pdpCartMap[key].subtotal = data.item_subtotal;
+          }
+          updatePdpCartState();
+          const navCart = document.getElementById('navCartCount');
+          if (navCart) navCart.textContent = data.cart_count;
+        } else {
+          showStoreToast(data.message || 'Unable to update quantity.', false);
+        }
+      } catch (err) {
+        console.error('Quantity update error:', err);
+        showStoreToast('Network error while updating quantity.', false);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const checked = document.querySelector('input[name="product_variant"]:checked');
+      if (checked) {
+        const varId = checked.value;
+        const extraPrice = checked.dataset.extraPrice || 0;
+        const stock = parseInt(checked.dataset.stock || 0, 10);
+        const img = checked.dataset.image;
+        const strap = checked.dataset.strap;
+        const dial = checked.dataset.dial;
+        selectVariant(varId, extraPrice, stock, img, strap, dial);
+      } else {
+        updatePdpCartState();
+      }
+    });
+
+    function getCookie(name) {
+      let cookieValue = null;
+      if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+          const cookie = cookies[i].trim();
+          if (cookie.substring(0, name.length + 1) === (name + '=')) {
+            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+            break;
+          }
+        }
+      }
+      return cookieValue;
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      updatePdpCartState();
+    });
+  </script>
+  <script src="{% static 'js/form_validation.js' %}"></script>
+</body>
+</html>

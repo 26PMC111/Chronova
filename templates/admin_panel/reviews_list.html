@@ -1,0 +1,138 @@
+{% extends "admin_panel/base_admin.html" %}
+{% load static %}
+
+{% block content %}
+<div style="display: flex; flex-direction: column; gap: 1.75rem;">
+
+  <!-- Filter Tabs Bar -->
+  <div class="admin-card" style="padding: 1.25rem 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div style="display: flex; gap: 0.5rem;">
+      <a href="{% url 'admin_reviews' %}?filter=all" class="admin-btn {% if filter_val == 'all' %}admin-btn-gold{% else %}admin-btn-outline{% endif %}" style="padding: 0.5rem 1rem; font-size: 0.82rem;">
+        All Reviews
+      </a>
+      <a href="{% url 'admin_reviews' %}?filter=pending" class="admin-btn {% if filter_val == 'pending' %}admin-btn-gold{% else %}admin-btn-outline{% endif %}" style="padding: 0.5rem 1rem; font-size: 0.82rem;">
+        Pending Approval ({{ pending_count }})
+      </a>
+      <a href="{% url 'admin_reviews' %}?filter=approved" class="admin-btn {% if filter_val == 'approved' %}admin-btn-gold{% else %}admin-btn-outline{% endif %}" style="padding: 0.5rem 1rem; font-size: 0.82rem;">
+        Approved &amp; Live
+      </a>
+    </div>
+    <div style="font-size: 0.8rem; color: var(--admin-text-muted);">
+      Reviews submitted by verified patrons
+    </div>
+  </div>
+
+  <!-- Reviews Table -->
+  <div class="admin-card" style="padding: 0; overflow: hidden;">
+    {% if reviews %}
+    <div style="overflow-x: auto;">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Timepiece</th>
+            <th>Reviewer</th>
+            <th>Rating</th>
+            <th>Title &amp; Comment</th>
+            <th>Submitted</th>
+            <th>Status</th>
+            <th style="text-align: right;">Moderation</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for rev in reviews %}
+          <tr>
+            <td>
+              <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <img src="{% static 'images/' %}{{ rev.product.image_filename }}" alt="{{ rev.product.name }}" style="width: 44px; height: 44px; border-radius: 6px; object-fit: cover; border: 1px solid var(--admin-border);" />
+                <div>
+                  <a href="{% url 'watch_detail' rev.product.id %}" target="_blank" style="font-weight: 600; color: #FFFFFF; text-decoration: none; font-size: 0.9rem;">
+                    {{ rev.product.name }}
+                  </a>
+                  <div style="font-size: 0.72rem; color: var(--admin-text-muted);">Ref: {{ rev.product.model_number }}</div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div style="font-weight: 600; color: #FFFFFF; font-size: 0.88rem;">{{ rev.customer.username }}</div>
+              <div style="font-size: 0.72rem; color: var(--admin-text-muted);">{{ rev.customer.email }}</div>
+            </td>
+            <td>
+              <div style="color: var(--admin-gold); font-size: 0.88rem; font-weight: 700;">
+                ★ {{ rev.rating }} / 5
+              </div>
+            </td>
+            <td style="max-width: 320px;">
+              {% if rev.title %}
+              <div style="font-weight: 600; color: #FFFFFF; font-size: 0.85rem; margin-bottom: 0.2rem;">
+                {{ rev.title }}
+              </div>
+              {% endif %}
+              <div style="color: #CBD5E1; font-size: 0.82rem; line-height: 1.4;">
+                "{{ rev.comment }}"
+              </div>
+            </td>
+            <td style="font-size: 0.78rem; color: var(--admin-text-muted);">
+              {{ rev.created_at|date:"M d, Y" }}
+            </td>
+            <td>
+              {% if rev.is_approved %}
+              <span class="status-badge status-delivered" style="font-size: 0.72rem;">Live / Approved</span>
+              {% else %}
+              <span class="status-badge status-pending" style="font-size: 0.72rem;">Pending Review</span>
+              {% endif %}
+            </td>
+            <td style="text-align: right;">
+              <div style="display: inline-flex; gap: 0.5rem;">
+                <form method="post" action="{% url 'admin_review_toggle_approval' rev.id %}" style="display: inline;"
+                      data-confirm="{% if rev.is_approved %}Hide review from public store display?{% else %}Approve and display review on the public store?{% endif %}"
+                      data-confirm-title="{% if rev.is_approved %}Hide Review{% else %}Approve Review{% endif %}"
+                      data-confirm-btn="{% if rev.is_approved %}Hide Review{% else %}Approve Review{% endif %}"
+                      data-confirm-type="{% if rev.is_approved %}danger{% else %}gold{% endif %}">
+                  {% csrf_token %}
+                  <button type="submit" class="admin-btn admin-btn-outline" style="padding: 0.35rem 0.65rem; font-size: 0.72rem;">
+                    {% if rev.is_approved %}Hide{% else %}Approve{% endif %}
+                  </button>
+                </form>
+
+                <form method="post" action="{% url 'admin_review_delete' rev.id %}" style="display: inline;"
+                      data-confirm="Permanently delete this customer review? This action cannot be undone."
+                      data-confirm-title="Delete Review"
+                      data-confirm-btn="Delete Review"
+                      data-confirm-type="danger">
+                  {% csrf_token %}
+                  <button type="submit" class="admin-btn admin-btn-danger" style="padding: 0.35rem 0.65rem; font-size: 0.72rem;">
+                    Delete
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if reviews.has_other_pages %}
+    <div style="display: flex; justify-content: center; gap: 0.5rem; padding: 1.25rem; border-top: 1px solid var(--admin-border-subtle);">
+      {% if reviews.has_previous %}
+      <a href="?page={{ reviews.previous_page_number }}&filter={{ filter_val }}" class="admin-btn admin-btn-outline" style="padding: 0.4rem 0.85rem;">&larr; Prev</a>
+      {% endif %}
+      <span style="display: flex; align-items: center; padding: 0 1rem; font-size: 0.85rem; color: var(--admin-text-muted);">
+        Page {{ reviews.number }} of {{ reviews.paginator.num_pages }}
+      </span>
+      {% if reviews.has_next %}
+      <a href="?page={{ reviews.next_page_number }}&filter={{ filter_val }}" class="admin-btn admin-btn-outline" style="padding: 0.4rem 0.85rem;">Next &rarr;</a>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div style="text-align: center; padding: 4rem 2rem; color: var(--admin-text-muted);">
+      No reviews in this queue.
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

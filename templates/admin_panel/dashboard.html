@@ -1,0 +1,281 @@
+{% extends "admin_panel/base_admin.html" %}
+{% load static %}
+
+{% block content %}
+<div style="display: flex; flex-direction: column; gap: 2rem;">
+
+  <!-- Executive Metric Cards -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem;">
+
+    <!-- Total Revenue -->
+    <div class="admin-card" style="border-left: 4px solid var(--admin-gold);">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem;">
+        <span style="font-size: 0.78rem; text-transform: uppercase; color: var(--admin-text-muted); letter-spacing: 0.08em; font-weight: 600;">Total Revenue</span>
+        <div style="color: var(--admin-gold); background: rgba(229,193,88,0.1); padding: 6px; border-radius: 8px;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="1" x2="12" y2="23"></line>
+            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+          </svg>
+        </div>
+      </div>
+      <div style="font-family: var(--font-serif); font-size: 1.8rem; font-weight: 700; color: #FFFFFF;">
+        Rs {{ revenue_sum|floatformat:2 }}
+      </div>
+      <div style="font-size: 0.75rem; color: #10B981; margin-top: 0.5rem; display: flex; align-items: center; gap: 0.35rem;">
+        <span>&#9650;</span> Across all settled transactions
+      </div>
+    </div>
+
+    <!-- Total Orders -->
+    <div class="admin-card" style="border-left: 4px solid #3B82F6;">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem;">
+        <span style="font-size: 0.78rem; text-transform: uppercase; color: var(--admin-text-muted); letter-spacing: 0.08em; font-weight: 600;">Customer Orders</span>
+        <div style="color: #60A5FA; background: rgba(59,130,246,0.1); padding: 6px; border-radius: 8px;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+        </div>
+      </div>
+      <div style="font-family: var(--font-serif); font-size: 1.8rem; font-weight: 700; color: #FFFFFF;">
+        {{ total_orders }}
+      </div>
+      <div style="font-size: 0.75rem; color: var(--admin-text-muted); margin-top: 0.5rem;">
+        {{ processing_count }} processing &bull; {{ shipped_count }} in transit
+      </div>
+    </div>
+
+    <!-- Total Watches -->
+    <div class="admin-card" style="border-left: 4px solid #8B5CF6;">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem;">
+        <span style="font-size: 0.78rem; text-transform: uppercase; color: var(--admin-text-muted); letter-spacing: 0.08em; font-weight: 600;">Timepiece Catalog</span>
+        <div style="color: #A78BFA; background: rgba(139,92,246,0.1); padding: 6px; border-radius: 8px;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="7"></circle>
+            <path d="M12 9v3l1.5 1.5"></path>
+            <path d="M16.5 2h-9l-1 5h11l-1-5z"></path>
+            <path d="M16.5 22h-9l-1-5h11l-1 5z"></path>
+          </svg>
+        </div>
+      </div>
+      <div style="font-family: var(--font-serif); font-size: 1.8rem; font-weight: 700; color: #FFFFFF;">
+        {{ total_products }}
+      </div>
+      <div style="font-size: 0.75rem; color: var(--admin-text-muted); margin-top: 0.5rem;">
+        {{ active_products }} available &bull; {% if low_stock_count %}<span style="color: #F87171;">{{ low_stock_count }} low stock</span>{% else %}Healthy inventory{% endif %}
+      </div>
+    </div>
+
+    <!-- Registered Patrons -->
+    <div class="admin-card" style="border-left: 4px solid #10B981;">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem;">
+        <span style="font-size: 0.78rem; text-transform: uppercase; color: var(--admin-text-muted); letter-spacing: 0.08em; font-weight: 600;">Registered Customers</span>
+        <div style="color: #34D399; background: rgba(16,185,129,0.1); padding: 6px; border-radius: 8px;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+        </div>
+      </div>
+      <div style="font-family: var(--font-serif); font-size: 1.8rem; font-weight: 700; color: #FFFFFF;">
+        {{ total_users }}
+      </div>
+      <div style="font-size: 0.75rem; color: var(--admin-text-muted); margin-top: 0.5rem;">
+        Verified buyer accounts
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Pipeline Quick Counters -->
+  <div class="admin-card" style="padding: 1.25rem 1.75rem;">
+    <div style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--admin-gold); font-weight: 600; margin-bottom: 1rem;">
+      Order Fulfillment Pipeline
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1rem;">
+
+      <a href="{% url 'admin_orders' %}?status=pending" style="text-decoration: none; background: rgba(245,158,11,0.06); border: 1px solid rgba(245,158,11,0.2); border-radius: 10px; padding: 1rem; display: flex; justify-content: space-between; align-items: center; transition: all 0.2s;">
+        <div>
+          <div style="font-size: 0.75rem; color: #FBBF24; font-weight: 600;">Pending Confirmation</div>
+          <div style="font-size: 1.5rem; font-weight: 700; color: #FFFFFF; margin-top: 0.2rem;">{{ pending_count }}</div>
+        </div>
+        <div style="color: #FBBF24; font-size: 1.2rem;">&rarr;</div>
+      </a>
+
+      <a href="{% url 'admin_orders' %}?status=processing" style="text-decoration: none; background: rgba(59,130,246,0.06); border: 1px solid rgba(59,130,246,0.2); border-radius: 10px; padding: 1rem; display: flex; justify-content: space-between; align-items: center; transition: all 0.2s;">
+        <div>
+          <div style="font-size: 0.75rem; color: #60A5FA; font-weight: 600;">In Preparation</div>
+          <div style="font-size: 1.5rem; font-weight: 700; color: #FFFFFF; margin-top: 0.2rem;">{{ processing_count }}</div>
+        </div>
+        <div style="color: #60A5FA; font-size: 1.2rem;">&rarr;</div>
+      </a>
+
+      <a href="{% url 'admin_orders' %}?status=shipped" style="text-decoration: none; background: rgba(139,92,246,0.06); border: 1px solid rgba(139,92,246,0.2); border-radius: 10px; padding: 1rem; display: flex; justify-content: space-between; align-items: center; transition: all 0.2s;">
+        <div>
+          <div style="font-size: 0.75rem; color: #A78BFA; font-weight: 600;">Dispatched / Transit</div>
+          <div style="font-size: 1.5rem; font-weight: 700; color: #FFFFFF; margin-top: 0.2rem;">{{ shipped_count }}</div>
+        </div>
+        <div style="color: #A78BFA; font-size: 1.2rem;">&rarr;</div>
+      </a>
+
+      <a href="{% url 'admin_orders' %}?status=delivered" style="text-decoration: none; background: rgba(16,185,129,0.06); border: 1px solid rgba(16,185,129,0.2); border-radius: 10px; padding: 1rem; display: flex; justify-content: space-between; align-items: center; transition: all 0.2s;">
+        <div>
+          <div style="font-size: 0.75rem; color: #34D399; font-weight: 600;">Delivered &amp; Done</div>
+          <div style="font-size: 1.5rem; font-weight: 700; color: #FFFFFF; margin-top: 0.2rem;">{{ delivered_count }}</div>
+        </div>
+        <div style="color: #34D399; font-size: 1.2rem;">&rarr;</div>
+      </a>
+
+    </div>
+  </div>
+
+  <!-- Two Column Layout: Recent Orders & Alerts -->
+  <div style="display: grid; grid-template-columns: 2fr 1.1fr; gap: 2rem;">
+
+    <!-- Recent Orders Table -->
+    <div class="admin-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+        <div>
+          <h2 style="font-family: var(--font-serif); font-size: 1.2rem; color: #FFFFFF;">Recent Orders</h2>
+          <div style="font-size: 0.78rem; color: var(--admin-text-muted);">Latest client requests requiring attention</div>
+        </div>
+        <a href="{% url 'admin_orders' %}" class="admin-btn admin-btn-outline" style="font-size: 0.78rem; padding: 0.4rem 0.85rem;">
+          View All Orders &rarr;
+        </a>
+      </div>
+
+      {% if recent_orders %}
+      <div style="overflow-x: auto;">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Order #</th>
+              <th>Customer</th>
+              <th>Date</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for order in recent_orders %}
+            <tr>
+              <td>
+                <a href="{% url 'admin_order_detail' order.id %}" style="font-family: monospace; font-weight: 600; color: var(--admin-gold); text-decoration: none;">
+                  {{ order.order_number }}
+                </a>
+              </td>
+              <td>
+                <div style="font-weight: 600; color: #FFFFFF;">{{ order.full_name }}</div>
+                <div style="font-size: 0.75rem; color: var(--admin-text-muted);">{{ order.city }}</div>
+              </td>
+              <td style="font-size: 0.8rem; color: var(--admin-text-muted);">
+                {{ order.created_at|date:"M d, H:i" }}
+              </td>
+              <td style="font-weight: 600; color: #FFFFFF;">
+                Rs {{ order.total_amount|floatformat:0 }}
+              </td>
+              <td>
+                <span class="status-badge status-{{ order.status }}">
+                  {{ order.get_status_display }}
+                </span>
+              </td>
+              <td>
+                <a href="{% url 'admin_order_detail' order.id %}" class="admin-btn admin-btn-outline" style="font-size: 0.72rem; padding: 0.35rem 0.65rem;">
+                  Inspect
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div style="text-align: center; padding: 3rem 1rem; color: var(--admin-text-muted);">
+        No customer orders recorded yet.
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Side Alerts Column -->
+    <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+
+      <!-- Low Stock Alerts -->
+      <div class="admin-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+          <h3 style="font-family: var(--font-serif); font-size: 1.1rem; color: #FFFFFF;">Low Stock Watches</h3>
+          <span style="font-size: 0.72rem; background: rgba(239,68,68,0.15); color: #F87171; padding: 2px 8px; border-radius: 12px; font-weight: 600;">Attention</span>
+        </div>
+
+        {% if low_stock_watches %}
+        <div style="display: flex; flex-direction: column; gap: 0.85rem;">
+          {% for w in low_stock_watches %}
+          <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(6,9,14,0.4); padding: 0.75rem 0.9rem; border-radius: 8px; border: 1px solid var(--admin-border-subtle);">
+            <div>
+              <div style="font-size: 0.85rem; font-weight: 600; color: #FFFFFF;">{{ w.name }}</div>
+              <div style="font-size: 0.75rem; color: var(--admin-text-muted);">Model: {{ w.model_number|default:"CRN" }}</div>
+            </div>
+            <div style="text-align: right;">
+              <span style="display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 0.75rem; font-weight: 700; {% if w.stock == 0 %}background: rgba(239,68,68,0.2); color: #EF4444;{% else %}background: rgba(245,158,11,0.2); color: #F59E0B;{% endif %}">
+                {{ w.stock }} left
+              </span>
+              <div>
+                <a href="{% url 'admin_watch_edit' w.id %}" style="font-size: 0.72rem; color: var(--admin-gold); text-decoration: none;">Restock &rarr;</a>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div style="font-size: 0.85rem; color: #10B981; padding: 1rem 0;">
+          &#10003; All active watches have sufficient inventory!
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Pending Reviews Card -->
+      <div class="admin-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+          <h3 style="font-family: var(--font-serif); font-size: 1.1rem; color: #FFFFFF;">Reviews Requiring Review</h3>
+          <a href="{% url 'admin_reviews' %}" style="font-size: 0.75rem; color: var(--admin-gold); text-decoration: none;">Manage &rarr;</a>
+        </div>
+
+        {% if recent_reviews %}
+        <div style="display: flex; flex-direction: column; gap: 0.85rem;">
+          {% for rev in recent_reviews %}
+          <div style="background: rgba(6,9,14,0.4); padding: 0.75rem 0.9rem; border-radius: 8px; border: 1px solid var(--admin-border-subtle);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+              <div style="font-size: 0.82rem; font-weight: 600; color: #FFFFFF;">{{ rev.product.name }}</div>
+              <div style="color: var(--admin-gold); font-size: 0.8rem;">★ {{ rev.rating }}/5</div>
+            </div>
+            <div style="font-size: 0.78rem; color: var(--admin-text-muted); font-style: italic; margin-bottom: 0.5rem;">
+              "{{ rev.comment|truncatewords:10 }}"
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem;">
+              <span style="color: var(--admin-text-muted);">By {{ rev.customer.username }}</span>
+              <form method="post" action="{% url 'admin_review_toggle_approval' rev.id %}" style="margin: 0;">
+                {% csrf_token %}
+                <button type="submit" style="background: none; border: none; color: {% if rev.is_approved %}#F87171{% else %}#10B981{% endif %}; cursor: pointer; font-weight: 600; font-size: 0.72rem;">
+                  {% if rev.is_approved %}Unpublish{% else %}Approve &amp; Publish{% endif %}
+                </button>
+              </form>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div style="font-size: 0.85rem; color: var(--admin-text-muted); padding: 1rem 0;">
+          No customer reviews in queue.
+        </div>
+        {% endif %}
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}

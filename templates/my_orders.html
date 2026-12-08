@@ -1,0 +1,202 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Orders | Chronova Watches</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'css/store.css' %}?v=12" />
+</head>
+<body class="store-body">
+  {% include 'includes/flash_messages.html' %}
+
+
+  <header class="store-header">
+    <div class="nav-container">
+      <a href="{% url 'home' %}" class="nav-brand">
+        <div class="brand-icon-c"></div>
+        <span class="brand-text">CHRONOVA</span>
+      </a>
+      <div class="nav-actions">
+        {% if user.is_staff or user.is_superuser %}
+        <a href="{% url 'admin_dashboard' %}" class="btn-nav-login" style="background: rgba(229,193,88,0.2); border: 1px solid #E5C158; color: #E5C158; font-weight: 700;">&#9881; Admin Portal</a>
+        {% endif %}
+        <a href="{% url 'home' %}#catalog" class="btn-nav-login">&larr; Back to Shop</a>
+        <a href="{% url 'profile' %}" class="user-logged-pill" title="My Profile & Saved Addresses" style="text-decoration: none; cursor: pointer;">
+          <span class="user-avatar-circle">{{ user.first_name|default:user.username|slice:":1"|upper }}</span>
+          <span>{{ user.first_name|default:user.username }}</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main style="max-width: 1100px; margin: 4rem auto; padding: 0 2rem;">
+    <div style="margin-bottom: 2.5rem;">
+      <div style="font-size: 0.78rem; letter-spacing: 0.22em; text-transform: uppercase; color: #E5C158; font-weight: 600; margin-bottom: 0.5rem;">Order History</div>
+      <h1 style="font-family: var(--font-serif); font-size: 2.8rem; font-weight: 400; color: #FFFFFF;">My Orders</h1>
+      <p style="color: #8591A0;">View all your past orders, delivery status, and order details.</p>
+    </div>
+
+    {% if orders %}
+    <div style="display: flex; flex-direction: column; gap: 2rem;">
+      {% for order in orders %}
+      <div style="background: rgba(13, 17, 24, 0.85); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 1.25rem; margin-bottom: 1.5rem; flex-wrap: gap: 1rem;">
+          <div>
+            <div style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: #8591A0;">Order Reference</div>
+            <div style="font-family: monospace; font-size: 1.1rem; color: #E5C158; font-weight: 600; margin-top: 0.2rem;">{{ order.order_number }}</div>
+            <div style="font-size: 0.8rem; color: #64748B; margin-top: 0.2rem;">Placed on {{ order.created_at|date:"d M Y, H:i" }}</div>
+          </div>
+          <div style="text-align: right;">
+            <span style="display: inline-block; padding: 0.35rem 0.9rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600; {% if order.status == 'cancelled' %}background: rgba(239, 68, 68, 0.12); color: #FCA5A5; border: 1px solid rgba(239, 68, 68, 0.3);{% elif order.status == 'delivered' %}background: rgba(110, 231, 183, 0.12); color: #6EE7B7; border: 1px solid rgba(110, 231, 183, 0.3);{% elif order.status == 'shipped' %}background: rgba(56, 189, 248, 0.12); color: #38BDF8; border: 1px solid rgba(56, 189, 248, 0.3);{% else %}background: rgba(229, 193, 88, 0.12); color: #E5C158; border: 1px solid rgba(229, 193, 88, 0.3);{% endif %}">
+              {{ order.get_status_display }}
+            </span>
+            <div style="font-size: 1.25rem; font-weight: 700; color: #FFFFFF; margin-top: 0.5rem;">Rs {{ order.total_amount|floatformat:2 }}</div>
+            {% if order.coupon_code or order.savings_amount > 0 %}
+            <div style="margin-top: 0.35rem; display: flex; align-items: center; justify-content: flex-end; gap: 0.4rem; flex-wrap: wrap;">
+              <span style="font-size: 0.74rem; color: #94A3B8; text-decoration: line-through;">Rs {{ order.subtotal_amount|floatformat:2 }}</span>
+              <span style="display: inline-flex; align-items: center; gap: 3px; background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.35); padding: 1px 7px; border-radius: 4px; font-size: 0.72rem; color: #34D399; font-weight: 600;">
+                &#10003; {{ order.coupon_code|default:"PROMO" }} ({{ order.savings_percentage|floatformat:0 }}% OFF)
+              </span>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Latest Milestone Banner -->
+        {% with latest=order.tracking_history.last %}
+        {% if latest %}
+        <div style="background: rgba(229,193,88,0.06); border: 1px solid rgba(229,193,88,0.2); border-radius: 8px; padding: 0.75rem 1rem; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.75rem;">
+          <span style="color: #E5C158; font-size: 1.1rem;">&#10003;</span>
+          <div style="flex: 1;">
+            <span style="font-size: 0.76rem; color: #8591A0; text-transform: uppercase;">Latest Status:</span>
+            <strong style="color: #FFFFFF; font-size: 0.88rem; margin-left: 0.4rem;">{{ latest.title }}</strong>
+            <span style="color: #64748B; font-size: 0.78rem;">({{ latest.location }} &bull; {{ latest.timestamp|date:"d M H:i" }})</span>
+          </div>
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <div style="display: flex; flex-direction: column; gap: 1rem; margin-bottom: 1.5rem;">
+          {% for item in order.items.all %}
+          <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(6, 9, 14, 0.5); padding: 1rem; border-radius: 8px;">
+            <div>
+              <div style="color: #FFFFFF; font-weight: 600; font-size: 0.95rem;">{{ item.product_name }}</div>
+              {% if item.variant_name %}
+              <div style="display: inline-flex; align-items: center; gap: 4px; background: rgba(229,193,88,0.12); border: 1px solid rgba(229,193,88,0.3); border-radius: 4px; padding: 2px 7px; font-size: 0.74rem; color: #E5C158; margin-top: 4px; font-weight: 600;">
+                <span>&#9670;</span> Variant: {{ item.variant_name }}
+              </div>
+              {% endif %}
+              <div style="font-size: 0.8rem; color: #8591A0; margin-top: 4px;">
+                Ref: {{ item.model_number|default:"CRN-CALIBRE" }} &bull; Quantity: {{ item.quantity }}
+              </div>
+            </div>
+            <div style="color: #E5C158; font-weight: 600; font-size: 1rem;">Rs {{ item.subtotal|floatformat:2 }}</div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; color: #8591A0; flex-wrap: wrap; gap: 0.75rem;">
+          <div>Delivered to: <strong style="color: #CBD5E1;">{{ order.city }}</strong> &bull; Payment: <strong style="color: #CBD5E1;">{{ order.get_payment_method_display }}</strong></div>
+          <div style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
+            {% if order.status == 'pending' or order.status == 'processing' %}
+            <form method="post" action="{% url 'cancel_order' order.order_number %}" style="display: inline; margin: 0;">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{% url 'my_orders' %}" />
+              <button type="button" onclick="openOrderCancelModal('{{ order.order_number }}', this.form)" style="background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.35); color: #F87171; font-size: 0.8rem; font-weight: 600; padding: 0.4rem 0.9rem; border-radius: 6px; cursor: pointer; transition: all 0.2s ease;">
+                &#10005; Cancel Order
+              </button>
+            </form>
+            {% endif %}
+            <a href="{% url 'order_confirmation' order.order_number %}" style="color: #E5C158; text-decoration: none; font-weight: 600;">View Order Details &amp; Tracking &rarr;</a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 5rem 2rem; background: rgba(13, 17, 24, 0.5); border-radius: 16px; border: 1px solid rgba(255,255,255,0.06);">
+      <h3 style="font-family: var(--font-serif); font-size: 2rem; color: #FFFFFF; margin-bottom: 0.5rem;">No Orders Yet</h3>
+      <p style="color: #8591A0; margin-bottom: 2rem;">You haven't placed any orders yet. Check out our watch collection!</p>
+      <a href="{% url 'home' %}#catalog" class="btn-hero-primary" style="display: inline-flex; text-decoration: none;">Shop Watches &rarr;</a>
+    </div>
+    {% endif %}
+  </main>
+  <script>
+    // Back navigation guard: Reload page to verify session (redirects to login if logged out)
+    window.addEventListener('pageshow', function(event) {
+      if (event.persisted || (window.performance && window.performance.getEntriesByType && window.performance.getEntriesByType('navigation')[0] && window.performance.getEntriesByType('navigation')[0].type === 'back_forward')) {
+        window.location.reload();
+      }
+    });
+
+    // Custom Order Cancellation Modal Controller
+    let pendingCancelOrderForm = null;
+    function openOrderCancelModal(orderNumber, formEl) {
+      pendingCancelOrderForm = formEl;
+      const msgEl = document.getElementById('orderCancelModalMessage');
+      if (msgEl) {
+        msgEl.innerHTML = `Are you sure you want to cancel commission <strong style="color: #E5C158;">#${orderNumber}</strong>? This action will halt preparation and restore the reserved timepiece to inventory.`;
+      }
+      const modal = document.getElementById('orderCancelConfirmModal');
+      if (modal) modal.style.display = 'flex';
+    }
+
+    function closeOrderCancelModal() {
+      const modal = document.getElementById('orderCancelConfirmModal');
+      if (modal) modal.style.display = 'none';
+      pendingCancelOrderForm = null;
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const confirmBtn = document.getElementById('confirmOrderCancelModalBtn');
+      if (confirmBtn) {
+        confirmBtn.addEventListener('click', function() {
+          if (pendingCancelOrderForm) {
+            pendingCancelOrderForm.submit();
+          }
+        });
+      }
+    });
+  </script>
+
+  <!-- Custom Confirmation Modal for Order Cancellation -->
+  <div id="orderCancelConfirmModal" style="display: none; position: fixed; inset: 0; z-index: 999999; align-items: center; justify-content: center; padding: 1.25rem;">
+    <div style="position: absolute; inset: 0; background: rgba(3,7,14,0.85); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);" onclick="closeOrderCancelModal()"></div>
+    <div style="position: relative; width: 100%; max-width: 450px; background: linear-gradient(180deg, #0e1522 0%, #080d16 100%); border: 1px solid rgba(239,68,68,0.35); border-radius: 14px; box-shadow: 0 25px 60px rgba(0,0,0,0.85), 0 0 20px rgba(239,68,68,0.15); overflow: hidden; z-index: 2; padding: 1.75rem;">
+      <div style="display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 1.2rem;">
+        <div style="display: flex; align-items: center; gap: 0.85rem;">
+          <div style="width: 42px; height: 42px; border-radius: 10px; background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.4); display: flex; align-items: center; justify-content: center; color: #F87171; flex-shrink: 0; box-shadow: 0 0 12px rgba(239,68,68,0.2);">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="15" y1="9" x2="9" y2="15"></line>
+              <line x1="9" y1="9" x2="15" y2="15"></line>
+            </svg>
+          </div>
+          <div>
+            <div style="font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.15em; color: #E5C158; font-weight: 700;">CHRONOVA CONCIERGE</div>
+            <h4 style="font-family: var(--font-serif, 'Cormorant Garamond', serif); font-size: 1.35rem; color: #FFFFFF; margin: 0.15rem 0 0; font-weight: 500;">Cancel Commission</h4>
+          </div>
+        </div>
+        <button type="button" onclick="closeOrderCancelModal()" style="background: transparent; border: none; color: #8591A0; font-size: 1.5rem; cursor: pointer; line-height: 1; padding: 0; transition: color 0.2s;" onmouseover="this.style.color='#FFFFFF'" onmouseout="this.style.color='#8591A0'">&times;</button>
+      </div>
+      <p id="orderCancelModalMessage" style="color: #94A3B8; font-size: 0.88rem; line-height: 1.55; margin: 0 0 1.5rem;">
+        Are you sure you want to cancel this order? This action will halt preparation and cannot be undone.
+      </p>
+      <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+        <button type="button" onclick="closeOrderCancelModal()" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.18); color: #CBD5E1; padding: 0.6rem 1.15rem; font-size: 0.84rem; font-weight: 600; border-radius: 6px; cursor: pointer; transition: all 0.2s ease;">
+          Keep Order
+        </button>
+        <button type="button" id="confirmOrderCancelModalBtn" style="background: rgba(239,68,68,0.2); border: 1px solid #EF4444; color: #FCA5A5; padding: 0.6rem 1.35rem; font-size: 0.84rem; font-weight: 600; border-radius: 6px; cursor: pointer; transition: all 0.2s ease; box-shadow: 0 0 15px rgba(239,68,68,0.25);">
+          Yes, Cancel Order
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="{% static 'js/form_validation.js' %}"></script>
+</body>
+</html>

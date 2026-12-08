@@ -1,0 +1,82 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chronova | Luxury Timepieces</title>
+  <link rel="stylesheet" href="{% static 'css/auth.css' %}" />
+</head>
+<body class="auth-page login-theme">
+
+  <header class="auth-nav">
+    <a href="{% url 'home' %}" class="brand-badge">
+      <div class="brand-icon-c"></div>
+      <span class="brand-title">CHRONOVA</span>
+    </a>
+    <div class="nav-link-group">
+      {% if user.is_authenticated %}
+        <span>Hello, <strong>{{ user.first_name|default:user.username }}</strong></span>
+        <a href="{% url 'logout' %}" style="margin-left: 1rem; color: #EF4444;">Log out &rarr;</a>
+      {% else %}
+        <a href="{% url 'login' %}">Log in</a>
+        <a href="{% url 'register' %}" style="margin-left: 1rem;">Create Account</a>
+      {% endif %}
+    </div>
+  </header>
+
+  <main class="auth-main-container" style="justify-content: center; text-align: center;">
+    <div class="auth-glass-card" style="max-width: 600px; width: 100%; margin: 2rem auto; text-align: center;">
+      {% if user.is_authenticated %}
+        <div class="card-meta-tag">MY ACCOUNT</div>
+        <h2 class="card-heading" style="font-size: 2.8rem; margin-bottom: 1rem;">Welcome to Chronova</h2>
+        <p class="card-desc" style="font-size: 1rem; margin-bottom: 2rem;">
+          Your luxury watch account has been successfully verified.
+        </p>
+
+        <div style="background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem; text-align: left; font-size: 0.9rem;">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+            <span style="color: var(--color-text-muted);">Name:</span>
+            <strong style="color: #FFFFFF;">{{ user.get_full_name|default:user.username }}</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+            <span style="color: var(--color-text-muted);">Email:</span>
+            <span style="color: #FFFFFF;">{{ user.email }}</span>
+          </div>
+          {% if user.profile.phone_number %}
+          <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+            <span style="color: var(--color-text-muted);">Phone:</span>
+            <span style="color: #FFFFFF;">{{ user.profile.phone_number }}</span>
+          </div>
+          {% endif %}
+          <div style="display: flex; justify-content: space-between;">
+            <span style="color: var(--color-text-muted);">Account Status:</span>
+            <span style="color: #10B981; font-weight: 600;">● Active Member</span>
+          </div>
+        </div>
+
+        <a href="{% url 'logout' %}" class="btn-auth-crimson" style="text-decoration: none;">
+          Sign Out
+        </a>
+      {% else %}
+        <div class="card-meta-tag">HAUTE HORLOGERIE</div>
+        <h2 class="card-heading" style="font-size: 2.8rem; margin-bottom: 1rem;">TIME ELEVATES EVERYTHING</h2>
+        <p class="card-desc" style="font-size: 1rem; margin-bottom: 2rem;">
+          Explore our collection of classic, automatic, and modern watches.
+        </p>
+        <div style="display: flex; gap: 1rem; justify-content: center;">
+          <a href="{% url 'login' %}" class="btn-auth-crimson" style="text-decoration: none; flex: 1;">
+            Sign In &rarr;
+          </a>
+          <a href="{% url 'register' %}" class="btn-social-outline" style="flex: 1;">
+            Create Account &rarr;
+          </a>
+        </div>
+      {% endif %}
+    </div>
+  </main>
+
+
+  <script src="{% static 'js/form_validation.js' %}"></script>
+</body>
+</html>

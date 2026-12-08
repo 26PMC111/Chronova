@@ -1,0 +1,463 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shopping Cart | Chronova Watches</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'css/store.css' %}?v=12" />
+  <style>
+    .cart-item-card {
+      background: rgba(13, 17, 24, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 1.5rem;
+      display: flex;
+      gap: 1.5rem;
+      align-items: center;
+      transition: all 0.3s ease;
+    }
+    .cart-item-card:hover {
+      border-color: rgba(229, 193, 88, 0.3);
+    }
+    .variant-badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: rgba(229, 193, 88, 0.12);
+      border: 1px solid rgba(229, 193, 88, 0.3);
+      border-radius: 6px;
+      padding: 0.22rem 0.65rem;
+      margin: 0.35rem 0;
+      font-size: 0.8rem;
+      color: #E5C158;
+      font-weight: 600;
+    }
+    .cart-qty-pill {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(6, 9, 14, 0.85);
+      border: 1px solid rgba(229, 193, 88, 0.35);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+    }
+    .cart-qty-btn {
+      background: none;
+      border: none;
+      color: #E5C158;
+      width: 34px;
+      height: 34px;
+      font-size: 1.25rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+    .cart-qty-btn:hover {
+      background: #E5C158;
+      color: #06090E;
+    }
+    .cart-qty-val {
+      min-width: 32px;
+      text-align: center;
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+    @media (max-width: 768px) {
+      .cart-item-card {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .cart-item-right {
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+      }
+    }
+  </style>
+</head>
+<body class="store-body">
+  {% include 'includes/flash_messages.html' %}
+
+
+  <header class="store-header">
+    <div class="nav-container">
+      <a href="{% url 'home' %}" class="nav-brand">
+        <div class="brand-icon-c"></div>
+        <span class="brand-text">CHRONOVA</span>
+      </a>
+      <div class="nav-actions">
+        {% if user.is_staff or user.is_superuser %}
+        <a href="{% url 'admin_dashboard' %}" class="btn-nav-login" style="background: rgba(229,193,88,0.2); border: 1px solid #E5C158; color: #E5C158; font-weight: 700;">&#9881; Admin Portal</a>
+        {% endif %}
+        <a href="{% url 'home' %}#catalog" class="btn-nav-login">&larr; Back to Shop</a>
+        <a href="{% url 'my_orders' %}" class="btn-nav-login">Orders</a>
+        <a href="{% url 'profile' %}" class="user-logged-pill" title="My Profile & Saved Addresses" style="text-decoration: none; cursor: pointer;">
+          <span class="user-avatar-circle">{{ user.first_name|default:user.username|slice:":1"|upper }}</span>
+          <span>{{ user.first_name|default:user.username }}</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main style="max-width: 1150px; margin: 4rem auto; padding: 0 2rem;">
+    <div style="margin-bottom: 2.5rem;">
+      <div style="font-size: 0.78rem; letter-spacing: 0.22em; text-transform: uppercase; color: #E5C158; font-weight: 600; margin-bottom: 0.5rem;">Your Cart</div>
+      <h1 style="font-family: var(--font-serif); font-size: 2.8rem; font-weight: 400; color: #FFFFFF; margin: 0;">Shopping Cart</h1>
+    </div>
+
+    {% if cart_items %}
+    <div id="cartContentWrapper" style="display: grid; grid-template-columns: 2fr 1fr; gap: 3rem; align-items: start;">
+      <div style="display: flex; flex-direction: column; gap: 1.5rem;" id="cartItemsList">
+        {% for item in cart_items %}
+        {% with p=item.get_product %}
+        <div id="cart-item-row-{{ item.id }}" class="cart-item-card">
+          <a href="{% url 'watch_detail' p.id %}">
+            <img src="{% if item.variant and item.variant.get_image_url %}{{ item.variant.get_image_url }}{% else %}{{ p.get_image_url }}{% endif %}" alt="{{ p.name }}" style="width: 105px; height: 105px; object-fit: cover; border-radius: 10px; border: 1px solid rgba(229,193,88,0.2);" />
+          </a>
+          <div style="flex: 1;">
+            <div style="display: flex; gap: 0.45rem; align-items: center; flex-wrap: wrap; margin-bottom: 0.35rem;">
+              <span class="card-category-badge" style="position: static; font-size: 0.68rem; padding: 0.2rem 0.55rem;">{{ p.category.name|default:p.get_category_type_display }}</span>
+              {% if p.collection %}
+              <span class="card-collection-badge" style="position: static; font-size: 0.68rem; padding: 0.2rem 0.55rem;">{{ p.collection.name }}</span>
+              {% endif %}
+            </div>
+            <h3 style="font-family: var(--font-serif); font-size: 1.4rem; color: #FFFFFF; margin: 0.2rem 0;">
+              <a href="{% url 'watch_detail' p.id %}" style="color: #FFFFFF; text-decoration: none;">{{ p.name }}</a>
+            </h3>
+
+            <!-- Distinct Variant Information Badge -->
+            {% if item.variant %}
+            <div class="variant-badge-pill">
+              <span style="width: 7px; height: 7px; border-radius: 50%; background: #E5C158; display: inline-block;"></span>
+              {{ item.variant.name }}
+            </div>
+            <div style="font-size: 0.78rem; color: #8591A0; margin-bottom: 0.4rem;">
+              Dial: <span style="color: #CBD5E1;">{{ item.variant.dial_color }}</span> &bull; Strap: <span style="color: #CBD5E1;">{{ item.variant.get_strap }}</span>
+            </div>
+            {% else %}
+            <div style="font-size: 0.8rem; color: #8591A0; margin: 0.35rem 0;">
+              {{ p.movement|default:p.movement_type }} &bull; Ref: {{ p.model_number|default:"CRN-CALIBRE" }}
+            </div>
+            {% endif %}
+
+            <div>
+              <button type="button" onclick="removeCartItemRow({{ item.id }})" style="background: none; border: none; color: #EF4444; font-size: 0.78rem; cursor: pointer; padding: 0; text-decoration: underline;">
+                Remove Item
+              </button>
+            </div>
+          </div>
+
+          <div class="cart-item-right" style="text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 0.75rem;">
+            <div style="font-size: 1.25rem; font-weight: 700; color: #E5C158;" id="item-subtotal-{{ item.id }}">
+              Rs {{ item.subtotal|floatformat:2 }}
+            </div>
+
+            <!-- Quantity Modifier Pill -->
+            <div class="cart-qty-pill">
+              <button type="button" onclick="updateCartItemQty({{ item.id }}, -1)" class="cart-qty-btn" title="Decrease quantity">−</button>
+              <span class="cart-qty-val" id="qty-val-{{ item.id }}">{{ item.quantity }}</span>
+              <button type="button" onclick="updateCartItemQty({{ item.id }}, 1)" class="cart-qty-btn" title="Increase quantity">+</button>
+            </div>
+
+            <div style="font-size: 0.75rem; color: #8591A0;">
+              {% if item.variant %}
+                Rs {{ item.variant.get_price|floatformat:2 }} each
+              {% else %}
+                Rs {{ p.discount_price|default:p.price|floatformat:2 }} each
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        {% endwith %}
+        {% endfor %}
+      </div>
+
+      <!-- Checkout Summary Card -->
+      <div style="background: rgba(13, 17, 24, 0.95); border: 1px solid rgba(229, 193, 88, 0.3); border-radius: 16px; padding: 2rem; position: sticky; top: 100px;">
+        <h3 style="font-family: var(--font-serif); font-size: 1.6rem; color: #FFFFFF; margin-bottom: 1.25rem;">Order Summary</h3>
+
+        <!-- Offer / Promo Code Box -->
+        <div style="background: rgba(6, 9, 14, 0.65); border: 1px solid rgba(229, 193, 88, 0.25); border-radius: 10px; padding: 0.9rem 1rem; margin-bottom: 1.25rem;">
+          <div style="font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.1em; color: #E5C158; font-weight: 600; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.4rem;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+              <line x1="7" y1="7" x2="7.01" y2="7"></line>
+            </svg>
+            <span>Have an Offer Code?</span>
+          </div>
+
+          {% if applied_offer %}
+          <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 6px; padding: 0.55rem 0.75rem;">
+            <div>
+              <div style="font-size: 0.85rem; font-weight: 700; color: #34D399;">
+                &#10003; {{ applied_offer.code }} ({{ applied_offer.discount_percentage }}% OFF)
+              </div>
+              <div style="font-size: 0.72rem; color: #94A3B8;">{{ applied_offer.title }}</div>
+            </div>
+            <form method="POST" action="{% url 'remove_offer' %}" style="margin: 0;">
+              {% csrf_token %}
+              <button type="submit" style="background: none; border: none; color: #EF4444; font-size: 0.75rem; cursor: pointer; text-decoration: underline; padding: 0.2rem 0.4rem;">
+                Remove
+              </button>
+            </form>
+          </div>
+          {% else %}
+          <form method="POST" action="{% url 'apply_offer' %}" style="display: flex; gap: 0.45rem; margin: 0;">
+            {% csrf_token %}
+            <input
+              type="text"
+              name="offer_code"
+              placeholder="e.g. CHRONOVA10"
+              style="flex: 1; background: rgba(7, 10, 14, 0.9); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 6px; padding: 0.5rem 0.75rem; color: #FFFFFF; font-size: 0.82rem; font-family: monospace; text-transform: uppercase;"
+              required
+              autocomplete="off"
+            />
+            <button type="submit" style="background: #E5C158; border: none; color: #06090E; font-weight: 700; font-size: 0.82rem; padding: 0.5rem 0.9rem; border-radius: 6px; cursor: pointer; transition: opacity 0.2s;">
+              Apply
+            </button>
+          </form>
+          {% endif %}
+        </div>
+
+        <div style="display: flex; justify-content: space-between; font-size: 0.9rem; color: #CBD5E1; margin-bottom: 0.7rem;">
+          <span>Subtotal</span>
+          <span id="cartSubtotalDisplay">Rs {{ subtotal|default:total_amount|floatformat:2 }}</span>
+        </div>
+
+        {% if applied_offer %}
+        <div style="display: flex; justify-content: space-between; font-size: 0.9rem; color: #34D399; margin-bottom: 0.7rem; font-weight: 600;">
+          <span>Offer Discount ({{ applied_offer.discount_percentage }}% Off)</span>
+          <span>- Rs {{ discount_amount|floatformat:2 }}</span>
+        </div>
+        {% endif %}
+
+        <div style="display: flex; justify-content: space-between; font-size: 0.9rem; color: #CBD5E1; margin-bottom: 0.7rem;">
+          <span>Delivery</span>
+          <span style="color: #6EE7B7;">Free</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; font-size: 0.9rem; color: #CBD5E1; margin-bottom: 1.25rem;">
+          <span>5-Year Warranty</span>
+          <span style="color: #6EE7B7;">Included</span>
+        </div>
+        <div style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 1rem; display: flex; justify-content: space-between; font-size: 1.25rem; font-weight: 700; color: #FFFFFF; margin-bottom: 2rem;">
+          <span>Total</span>
+          <span id="cartTotalDisplay" style="color: #E5C158;">Rs {{ total_amount|floatformat:2 }}</span>
+        </div>
+        <a href="{% url 'checkout' %}" class="btn-hero-primary" style="width: 100%; justify-content: center; text-decoration: none; display: flex;">
+          Proceed to Checkout &rarr;
+        </a>
+      </div>
+    </div>
+    {% else %}
+    <div id="cartEmptyState" style="text-align: center; padding: 5rem 2rem; background: rgba(13, 17, 24, 0.5); border-radius: 16px; border: 1px solid rgba(255,255,255,0.06);">
+      <h3 style="font-family: var(--font-serif); font-size: 2rem; color: #FFFFFF; margin-bottom: 0.5rem;">Your Cart is Empty</h3>
+      <p style="color: #8591A0; margin-bottom: 2rem;">Browse our watch collection and add your favorite watches to your cart.</p>
+      <a href="{% url 'home' %}#catalog" class="btn-hero-primary" style="display: inline-flex; text-decoration: none;">Shop Watches &rarr;</a>
+    </div>
+    {% endif %}
+  </main>
+
+  <script>
+    function getCookie(name) {
+      let cookieValue = null;
+      if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+          const cookie = cookies[i].trim();
+          if (cookie.substring(0, name.length + 1) === (name + '=')) {
+            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+            break;
+          }
+        }
+      }
+      return cookieValue;
+    }
+
+    let cartToastTimer = null;
+    function showCartToast(msg) {
+      const toast = document.getElementById('cartToast');
+      const msgEl = document.getElementById('cartToastMsg');
+      if (!toast || !msgEl) return;
+      msgEl.textContent = msg;
+      toast.style.display = 'block';
+      if (cartToastTimer) clearTimeout(cartToastTimer);
+      cartToastTimer = setTimeout(() => {
+        toast.style.display = 'none';
+      }, 4500);
+    }
+
+    async function updateCartItemQty(itemId, delta) {
+      const action = delta > 0 ? 'increase' : 'decrease';
+      try {
+        const res = await fetch('/api/cart/update/', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken'),
+            'X-Requested-With': 'XMLHttpRequest'
+          },
+          body: JSON.stringify({
+            item_id: itemId,
+            action: action
+          })
+        });
+        const data = await res.json();
+        if (data.success) {
+          if (data.is_empty) {
+            window.location.reload();
+            return;
+          }
+
+          if (data.quantity <= 0) {
+            const row = document.getElementById(`cart-item-row-${itemId}`);
+            if (row) {
+              row.style.opacity = '0';
+              row.style.transform = 'translateY(-10px)';
+              setTimeout(() => row.remove(), 250);
+            }
+          } else {
+            const qtyVal = document.getElementById(`qty-val-${itemId}`);
+            if (qtyVal) qtyVal.textContent = data.quantity;
+
+            const subtotalVal = document.getElementById(`item-subtotal-${itemId}`);
+            if (subtotalVal) {
+              subtotalVal.textContent = 'Rs ' + data.item_subtotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            }
+          }
+
+          const cartSubtotal = document.getElementById('cartSubtotalDisplay');
+          const cartTotal = document.getElementById('cartTotalDisplay');
+          const formattedTotal = 'Rs ' + data.total_amount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+          if (cartSubtotal) cartSubtotal.textContent = formattedTotal;
+          if (cartTotal) cartTotal.textContent = formattedTotal;
+
+          const navCart = document.getElementById('navCartCount');
+          if (navCart) navCart.textContent = data.cart_count;
+        } else {
+          showCartToast(data.message || 'Cannot adjust quantity due to available stock.');
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    let pendingCartItemId = null;
+    function closeCartConfirmModal() {
+      const modal = document.getElementById('cartItemConfirmModal');
+      if (modal) modal.style.display = 'none';
+      pendingCartItemId = null;
+    }
+
+    function removeCartItemRow(itemId) {
+      pendingCartItemId = itemId;
+      const modal = document.getElementById('cartItemConfirmModal');
+      if (modal) modal.style.display = 'flex';
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const btn = document.getElementById('confirmCartRemoveBtn');
+      if (btn) {
+        btn.addEventListener('click', async function() {
+          if (!pendingCartItemId) return;
+          const itemId = pendingCartItemId;
+          closeCartConfirmModal();
+          await executeCartItemRemoval(itemId);
+        });
+      }
+    });
+
+    async function executeCartItemRemoval(itemId) {
+      try {
+        const res = await fetch(`/api/cart/remove/${itemId}/`, {
+          method: 'POST',
+          headers: {
+            'X-CSRFToken': getCookie('csrftoken'),
+            'X-Requested-With': 'XMLHttpRequest'
+          }
+        });
+        const data = await res.json();
+        if (data.success) {
+          if (data.is_empty) {
+            window.location.reload();
+            return;
+          }
+
+          const row = document.getElementById(`cart-item-row-${itemId}`);
+          if (row) {
+            row.style.opacity = '0';
+            row.style.transform = 'translateY(-10px)';
+            setTimeout(() => row.remove(), 250);
+          }
+
+          const cartSubtotal = document.getElementById('cartSubtotalDisplay');
+          const cartTotal = document.getElementById('cartTotalDisplay');
+          const formattedTotal = 'Rs ' + data.total_amount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+          if (cartSubtotal) cartSubtotal.textContent = formattedTotal;
+          if (cartTotal) cartTotal.textContent = formattedTotal;
+
+          const navCart = document.getElementById('navCartCount');
+          if (navCart) navCart.textContent = data.cart_count;
+        } else {
+          showCartToast(data.message || 'Cannot adjust quantity due to available stock.');
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    // Back navigation guard: Reload to verify auth and cart state
+    window.addEventListener('pageshow', function(event) {
+      if (event.persisted || (window.performance && window.performance.getEntriesByType && window.performance.getEntriesByType('navigation')[0] && window.performance.getEntriesByType('navigation')[0].type === 'back_forward')) {
+        window.location.reload();
+      }
+    });
+  </script>
+  <script src="{% static 'js/form_validation.js' %}"></script>
+
+  <!-- Custom Confirmation Modal for Cart Removal -->
+  <div id="cartItemConfirmModal" style="display: none; position: fixed; inset: 0; z-index: 999999; align-items: center; justify-content: center; padding: 1.25rem;">
+    <div style="position: absolute; inset: 0; background: rgba(3,7,14,0.85); backdrop-filter: blur(8px);" onclick="closeCartConfirmModal()"></div>
+    <div style="position: relative; width: 100%; max-width: 440px; background: linear-gradient(180deg, #0e1522 0%, #080d16 100%); border: 1px solid rgba(229,193,88,0.25); border-radius: 14px; box-shadow: 0 25px 60px rgba(0,0,0,0.8); overflow: hidden; z-index: 2; padding: 1.5rem;">
+      <div style="display: flex; align-items: center; gap: 0.85rem; margin-bottom: 1rem;">
+        <div style="width: 38px; height: 38px; border-radius: 8px; background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.4); display: flex; align-items: center; justify-content: center; color: #F87171;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+        </div>
+        <div>
+          <div style="font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.12em; color: #E5C158; font-weight: 600;">CHRONOVA VAULT</div>
+          <h4 style="font-family: var(--font-serif); font-size: 1.15rem; color: #FFFFFF; margin: 0;">Remove Timepiece</h4>
+        </div>
+      </div>
+      <p style="color: #CBD5E1; font-size: 0.92rem; line-height: 1.5; margin-bottom: 1.5rem;">
+        Are you sure you want to remove this timepiece item from your private cart?
+      </p>
+      <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+        <button type="button" onclick="closeCartConfirmModal()" class="btn-outline" style="padding: 0.5rem 1rem; font-size: 0.85rem; cursor: pointer;">
+          Keep Item
+        </button>
+        <button type="button" id="confirmCartRemoveBtn" style="background: rgba(239,68,68,0.2); border: 1px solid #EF4444; color: #FCA5A5; padding: 0.5rem 1.25rem; border-radius: 8px; font-weight: 600; cursor: pointer;">
+          Remove
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Floating Stock Warning Toast for Cart -->
+  <div id="cartToast" style="display: none; position: fixed; top: 24px; left: 50%; transform: translateX(-50%); z-index: 999999; background: rgba(220, 38, 38, 0.94); border: 1px solid #EF4444; color: #FFFFFF; padding: 0.6rem 1.4rem; border-radius: 9999px; font-size: 0.88rem; font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,0.7); backdrop-filter: blur(10px); text-align: center; max-width: 90%;">
+    <span id="cartToastMsg"></span>
+  </div>
+
+</body>
+</html>

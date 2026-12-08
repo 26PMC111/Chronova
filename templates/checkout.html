@@ -1,0 +1,1600 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checkout | Chronova Watches</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'css/store.css' %}?v=12" />
+  <style>
+    .checkout-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 3rem;
+      align-items: start;
+    }
+    .checkout-card {
+      background: rgba(13, 17, 24, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 2.2rem;
+      backdrop-filter: blur(12px);
+      margin-bottom: 2rem;
+    }
+    .checkout-title {
+      font-family: var(--font-serif);
+      font-size: 1.8rem;
+      color: #FFFFFF;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .form-group-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+    .form-label {
+      display: block;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #CBD5E1;
+      margin-bottom: 0.4rem;
+      font-weight: 500;
+    }
+    .form-control {
+      width: 100%;
+      background: rgba(6, 9, 14, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      color: #FFFFFF;
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      transition: all 0.25s ease;
+      box-sizing: border-box;
+    }
+    .form-control:focus {
+      outline: none;
+      border-color: #E5C158;
+      box-shadow: 0 0 0 3px rgba(229, 193, 88, 0.15);
+    }
+    .address-card-radio {
+      display: flex;
+      gap: 1rem;
+      padding: 1.1rem 1.25rem;
+      background: rgba(6, 9, 14, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      margin-bottom: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .address-card-radio:hover {
+      border-color: rgba(229, 193, 88, 0.4);
+      background: rgba(229, 193, 88, 0.04);
+    }
+    .address-card-radio.active {
+      border-color: #E5C158;
+      background: rgba(229, 193, 88, 0.08);
+    }
+    .address-card-radio input[type="radio"] {
+      accent-color: #E5C158;
+      width: 18px;
+      height: 18px;
+      margin-top: 0.2rem;
+    }
+    .payment-option {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1.1rem 1.25rem;
+      background: rgba(6, 9, 14, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      margin-bottom: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .payment-option:hover {
+      border-color: rgba(229, 193, 88, 0.4);
+      background: rgba(229, 193, 88, 0.04);
+    }
+    .payment-option.active {
+      border-color: #E5C158;
+      background: rgba(229, 193, 88, 0.08);
+    }
+    .payment-option input[type="radio"] {
+      accent-color: #E5C158;
+      width: 18px;
+      height: 18px;
+    }
+    @media (max-width: 900px) {
+      .checkout-grid {
+        grid-template-columns: 1fr;
+      }
+      .form-group-row {
+        grid-template-columns: 1fr;
+      }
+    }
+    .demo-fill-btn {
+      background: rgba(229, 193, 88, 0.15);
+      border: 1px solid rgba(229, 193, 88, 0.4);
+      color: #E5C158;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s ease;
+    }
+    .demo-fill-btn:hover {
+      background: rgba(229, 193, 88, 0.3);
+      border-color: #E5C158;
+      transform: translateY(-1px);
+    }
+    .payment-subpanel {
+      background: rgba(10, 15, 24, 0.85);
+      border: 1px solid rgba(229, 193, 88, 0.35);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-top: 1rem;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 8px 24px rgba(0, 0, 0, 0.4);
+      animation: fadeInSubpanel 0.3s ease;
+    }
+    @keyframes fadeInSubpanel {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .upi-pill {
+      font-size: 0.75rem;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 4px 10px;
+      border-radius: 6px;
+      color: #CBD5E1;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .upi-pill:hover {
+      background: rgba(229, 193, 88, 0.15);
+      border-color: rgba(229, 193, 88, 0.4);
+      color: #E5C158;
+    }
+
+    /* =========================================================================
+       FLOATING ERROR TOAST & FULL-PAGE IMMERSIVE BOOKING MODAL
+       ========================================================================= */
+    /* Floating Error Toast (Fixed to Viewport - Zero Scrolling Needed) */
+    .floating-error-toast {
+      position: fixed !important;
+      top: 24px !important;
+      left: 50% !important;
+      transform: translateX(-50%) translateY(-35px) !important;
+      z-index: 2147483647 !important; /* Highest possible layer */
+      max-width: 640px !important;
+      width: 92% !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    }
+    .floating-error-toast.show {
+      opacity: 1 !important;
+      transform: translateX(-50%) translateY(0) !important;
+      pointer-events: auto !important;
+    }
+    .floating-toast-card {
+      background: rgba(18, 10, 14, 0.96) !important;
+      border: 1.5px solid rgba(239, 68, 68, 0.65) !important;
+      border-radius: 14px !important;
+      padding: 1.15rem 1.5rem !important;
+      display: flex !important;
+      align-items: center !important;
+      gap: 14px !important;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9), 0 0 40px rgba(239, 68, 68, 0.3) !important;
+      backdrop-filter: blur(24px) !important;
+      -webkit-backdrop-filter: blur(24px) !important;
+    }
+    .floating-toast-icon {
+      flex-shrink: 0 !important;
+      width: 42px !important;
+      height: 42px !important;
+      border-radius: 50% !important;
+      background: rgba(239, 68, 68, 0.15) !important;
+      border: 1px solid rgba(239, 68, 68, 0.4) !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+    .floating-toast-body {
+      flex: 1 !important;
+    }
+    .floating-toast-title {
+      font-size: 0.78rem !important;
+      font-weight: 700 !important;
+      text-transform: uppercase !important;
+      letter-spacing: 0.08em !important;
+      color: #EF4444 !important;
+      margin-bottom: 3px !important;
+    }
+    .floating-toast-msg {
+      font-size: 0.94rem !important;
+      color: #FCA5A5 !important;
+      line-height: 1.45 !important;
+      font-weight: 500 !important;
+    }
+    .floating-toast-close {
+      background: none !important;
+      border: none !important;
+      color: #FCA5A5 !important;
+      font-size: 1.6rem !important;
+      cursor: pointer !important;
+      padding: 0 4px !important;
+      line-height: 1 !important;
+      opacity: 0.7 !important;
+      transition: opacity 0.2s, transform 0.2s !important;
+    }
+    .floating-toast-close:hover {
+      opacity: 1 !important;
+      transform: scale(1.15) !important;
+    }
+
+    /* Full-Page Immersive Confirmation Browsing Takeover */
+    .luxury-payment-modal {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      z-index: 2147483646 !important; /* Highest layer under toast */
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      background: radial-gradient(circle at 50% 40%, rgba(20, 27, 42, 0.98) 0%, rgba(6, 9, 14, 0.99) 70%, #030508 100%) !important;
+      backdrop-filter: blur(25px) !important;
+      -webkit-backdrop-filter: blur(25px) !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+      transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    }
+    .luxury-payment-modal.active {
+      opacity: 1 !important;
+      pointer-events: auto !important;
+    }
+    .luxury-modal-backdrop {
+      position: absolute !important;
+      inset: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      background: transparent !important;
+    }
+    .luxury-modal-card {
+      position: relative !important;
+      z-index: 10 !important;
+      max-width: 680px !important;
+      width: 90% !important;
+      padding: 3.5rem 3rem !important;
+      text-align: center !important;
+      transform: scale(0.9) translateY(16px) !important;
+      transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    }
+    .luxury-payment-modal.active .luxury-modal-card {
+      transform: scale(1) translateY(0) !important;
+    }
+
+    /* Grand Radar Browsing Waves across whole screen */
+    .luxury-radar-box {
+      position: relative !important;
+      width: 140px !important;
+      height: 140px !important;
+      margin: 0 auto 2.2rem !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+    .radar-ring {
+      position: absolute !important;
+      inset: 0 !important;
+      border-radius: 50% !important;
+      border: 1.5px solid rgba(229, 193, 88, 0.65) !important;
+      opacity: 0 !important;
+      animation: grandRadarPulse 2.2s infinite ease-out !important;
+    }
+    .radar-ring.ring-2 { animation-delay: 0.7s !important; }
+    .radar-ring.ring-3 { animation-delay: 1.4s !important; }
+    @keyframes grandRadarPulse {
+      0% { transform: scale(0.35); opacity: 0.95; }
+      100% { transform: scale(1.85); opacity: 0; }
+    }
+    .tourbillon-center {
+      position: relative !important;
+      z-index: 3 !important;
+      width: 80px !important;
+      height: 80px !important;
+      border-radius: 50% !important;
+      background: radial-gradient(circle, #242E42 0%, #0B0E14 100%) !important;
+      border: 2px solid #E5C158 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      box-shadow: 0 0 35px rgba(229, 193, 88, 0.4) !important;
+    }
+    .tourbillon-spinner-svg {
+      position: absolute !important;
+      inset: -8px !important;
+      width: 96px !important;
+      height: 96px !important;
+      animation: grandTourbillonSpin 2.8s linear infinite !important;
+    }
+    @keyframes grandTourbillonSpin {
+      100% { transform: rotate(360deg); }
+    }
+    .brand-letter-c {
+      font-family: var(--font-serif) !important;
+      font-size: 2.1rem !important;
+      font-weight: 700 !important;
+      color: #E5C158 !important;
+      line-height: 1 !important;
+      text-shadow: 0 0 14px rgba(229, 193, 88, 0.6) !important;
+    }
+
+    /* Modal Badges & Full-Screen Typography */
+    .modal-badge-secure {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 7px !important;
+      background: rgba(229, 193, 88, 0.14) !important;
+      border: 1px solid rgba(229, 193, 88, 0.35) !important;
+      color: #E5C158 !important;
+      padding: 5px 15px !important;
+      border-radius: 20px !important;
+      font-size: 0.75rem !important;
+      font-weight: 700 !important;
+      letter-spacing: 0.1em !important;
+      text-transform: uppercase !important;
+      margin-bottom: 1.2rem !important;
+    }
+    .modal-badge-confirmed {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 7px !important;
+      background: rgba(16, 185, 129, 0.16) !important;
+      border: 1px solid rgba(16, 185, 129, 0.4) !important;
+      color: #6EE7B7 !important;
+      padding: 5px 18px !important;
+      border-radius: 20px !important;
+      font-size: 0.78rem !important;
+      font-weight: 700 !important;
+      letter-spacing: 0.08em !important;
+      text-transform: uppercase !important;
+      margin-bottom: 1.2rem !important;
+    }
+    .modal-heading {
+      font-family: var(--font-serif) !important;
+      font-size: 2.3rem !important;
+      color: #FFFFFF !important;
+      margin: 0 0 0.65rem 0 !important;
+      font-weight: 400 !important;
+      letter-spacing: 0.02em !important;
+    }
+    .modal-subtext {
+      font-size: 1.02rem !important;
+      color: #94A3B8 !important;
+      line-height: 1.6 !important;
+      margin: 0 auto !important;
+      max-width: 500px !important;
+    }
+
+    /* Whole-Page Progress Bar */
+    .modal-progress-track {
+      width: 100% !important;
+      height: 5px !important;
+      background: rgba(255, 255, 255, 0.08) !important;
+      border-radius: 3px !important;
+      margin-top: 2.2rem !important;
+      overflow: hidden !important;
+    }
+    .modal-progress-bar {
+      height: 100% !important;
+      width: 0% !important;
+      background: linear-gradient(90deg, #E5C158, #FBF0B9, #E5C158) !important;
+      border-radius: 3px !important;
+      box-shadow: 0 0 12px rgba(229, 193, 88, 0.5) !important;
+      transition: width 2.2s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+    }
+
+    /* Full-Screen Animated Green Tick */
+    .checkmark-container {
+      width: 105px !important;
+      height: 105px !important;
+      margin: 0 auto 1.8rem !important;
+      border-radius: 50% !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.22) 0%, rgba(16, 185, 129, 0.03) 70%) !important;
+      border: 1.5px solid rgba(16, 185, 129, 0.35) !important;
+      box-shadow: 0 0 45px rgba(16, 185, 129, 0.35) !important;
+      animation: checkmarkPop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
+    }
+    @keyframes checkmarkPop {
+      0% { transform: scale(0.6); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .checkmark-svg {
+      width: 70px !important;
+      height: 70px !important;
+    }
+    .checkmark-circle {
+      stroke-dasharray: 166 !important;
+      stroke-dashoffset: 166 !important;
+      stroke-width: 3.5 !important;
+      stroke-miterlimit: 10 !important;
+      stroke: #10B981 !important;
+      fill: none !important;
+      animation: strokeCircle 0.6s cubic-bezier(0.65, 0, 0.45, 1) forwards !important;
+    }
+    .checkmark-check {
+      transform-origin: 50% 50% !important;
+      stroke-dasharray: 48 !important;
+      stroke-dashoffset: 48 !important;
+      stroke-width: 4 !important;
+      stroke: #10B981 !important;
+      fill: none !important;
+      animation: strokeCheck 0.4s 0.45s cubic-bezier(0.65, 0, 0.45, 1) forwards !important;
+    }
+    @keyframes strokeCircle {
+      100% { stroke-dashoffset: 0; }
+    }
+    @keyframes strokeCheck {
+      100% { stroke-dashoffset: 0; }
+    }
+
+    /* Error Shake & Highlighting */
+    @keyframes shakeError {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .input-error-shake {
+      border-color: #EF4444 !important;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.25) !important;
+      animation: shakeError 0.4s ease-in-out !important;
+    }
+
+  </style>
+</head>
+<body class="store-body">
+
+  <!-- Floating Luxury Error Toast (Fixed to Top-Center of Viewport - Zero Scrolling Needed) -->
+  <div id="floatingErrorToast" class="floating-error-toast" style="display: none;">
+    <div class="floating-toast-card">
+      <div class="floating-toast-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+      </div>
+      <div class="floating-toast-body">
+        <div class="floating-toast-title">Transaction Declined</div>
+        <div class="floating-toast-msg" id="floatingToastMessage">Bank Authorization Failed: Invalid CVV security code.</div>
+      </div>
+      <button type="button" class="floating-toast-close" onclick="dismissFloatingToast()" title="Dismiss">&times;</button>
+    </div>
+  </div>
+
+  <!-- Full-Page Immersive Payment Processing & Confirmed Booking Takeover -->
+  <div id="luxuryPaymentModal" class="luxury-payment-modal" style="display: none;">
+    <div class="luxury-modal-backdrop"></div>
+    <div class="luxury-modal-card">
+
+      <!-- STAGE 1: Browsing Signal / Banking Authorization -->
+      <div id="modalStageProcessing">
+        <div class="luxury-radar-box">
+          <div class="radar-ring ring-1"></div>
+          <div class="radar-ring ring-2"></div>
+          <div class="radar-ring ring-3"></div>
+          <div class="tourbillon-center">
+            <svg class="tourbillon-spinner-svg" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="42" stroke="#E5C158" stroke-width="3" fill="none" stroke-dasharray="190" stroke-linecap="round"/>
+              <circle cx="50" cy="50" r="32" stroke="rgba(229,193,88,0.25)" stroke-width="2" fill="none"/>
+            </svg>
+            <div class="brand-letter-c">C</div>
+          </div>
+        </div>
+
+        <div class="modal-badge-secure">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#E5C158" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+          256-Bit SSL Banking Gateway
+        </div>
+
+        <h3 class="modal-heading" id="modalProcessingTitle">Authorizing Payment...</h3>
+        <p class="modal-subtext" id="modalProcessingSubtext">Connecting to secure payment gateway &amp; processing your order...</p>
+
+        <div class="modal-progress-track">
+          <div class="modal-progress-bar" id="modalProgressBar"></div>
+        </div>
+      </div>
+
+      <!-- STAGE 2: Tick & Confirmed Booking -->
+      <div id="modalStageSuccess" style="display: none;">
+        <div class="checkmark-container">
+          <svg class="checkmark-svg" viewBox="0 0 60 60">
+            <circle class="checkmark-circle" cx="30" cy="30" r="26"/>
+            <path class="checkmark-check" d="M17 31l9 9 17-18"/>
+          </svg>
+        </div>
+
+        <div class="modal-badge-confirmed">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          Transaction Approved
+        </div>
+
+        <h3 class="modal-heading" style="color: #6EE7B7;">Confirmed Booking!</h3>
+        <p class="modal-subtext" style="color: #CBD5E1; margin-top: 0.5rem;">
+          Payment authorized. Your order has been confirmed successfully.<br/>
+          <span style="color: #8591A0; font-size: 0.85rem; display: block; margin-top: 0.5rem;">Transferring to your Order Confirmation &amp; Receipt...</span>
+        </p>
+      </div>
+
+    </div>
+  </div>
+
+
+  <header class="store-header">
+    <div class="nav-container">
+      <a href="{% url 'home' %}" class="nav-brand">
+        <div class="brand-icon-c"></div>
+        <span class="brand-text">CHRONOVA</span>
+      </a>
+      <div class="nav-actions">
+        <a href="{% url 'cart_view' %}" class="btn-nav-login">&larr; Back to Cart</a>
+        <a href="{% url 'home' %}#catalog" class="btn-nav-register">&larr; Back to Shop</a>
+        <a href="{% url 'profile' %}" class="user-logged-pill" title="My Profile & Saved Addresses" style="text-decoration: none;">
+          <span class="user-avatar-circle">{{ user.first_name|default:user.username|slice:":1"|upper }}</span>
+          <span>{{ user.first_name|default:user.username }}</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main style="max-width: 1200px; margin: 3.5rem auto 6rem; padding: 0 2rem;">
+
+        <!-- Flash Messages Container -->
+    <div id="checkoutMessagesContainer">
+      {% include 'includes/flash_messages.html' %}
+    </div>
+<div style="margin-bottom: 2.5rem;">
+      <div style="font-size: 0.78rem; letter-spacing: 0.22em; text-transform: uppercase; color: #E5C158; font-weight: 600; margin-bottom: 0.5rem;">Secure Checkout</div>
+      <h1 style="font-family: var(--font-serif); font-size: 2.8rem; font-weight: 400; color: #FFFFFF; margin: 0;">Checkout</h1>
+      <p style="color: #8591A0; margin-top: 0.5rem; font-size: 0.95rem;">Enter your delivery address and choose how you would like to pay.</p>
+    </div>
+
+    <form method="POST" action="{% url 'checkout' %}" id="checkoutForm" data-skip-validation="true">
+      {% csrf_token %}
+      <input type="hidden" name="checkout_token" value="{{ checkout_token }}">
+
+      <div class="checkout-grid">
+
+        <!-- Left Column: Shipping & Payment Details -->
+        <div>
+
+          <!-- Destination Card -->
+          <div class="checkout-card">
+            <h2 class="checkout-title">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E5C158" stroke-width="2">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+              1. Delivery Address
+            </h2>
+
+            <!-- Saved Addresses Selector (Multi-address support) -->
+            {% if saved_addresses %}
+            <div style="margin-bottom: 1.5rem;">
+              <div style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: #E5C158; font-weight: 600; margin-bottom: 0.75rem;">
+                Saved Addresses
+              </div>
+
+              {% for addr in saved_addresses %}
+              <label class="address-card-radio {% if addr.is_default %}active{% endif %}">
+                <input type="radio" name="saved_address_id" value="{{ addr.id }}" {% if addr.is_default %}checked{% endif %} onchange="toggleNewAddressForm(false)" />
+                <div style="flex: 1;">
+                  <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <strong style="color: #FFFFFF; font-size: 0.95rem;">{{ addr.full_name }} ({{ addr.get_address_type_display }})</strong>
+                    {% if addr.is_default %}
+                      <span style="font-size: 0.72rem; background: rgba(229,193,88,0.15); color: #E5C158; padding: 0.15rem 0.5rem; border-radius: 4px; border: 1px solid rgba(229,193,88,0.3);">Default Address</span>
+                    {% endif %}
+                  </div>
+                  <div style="color: #CBD5E1; font-size: 0.88rem; margin-top: 0.25rem;">
+                    {{ addr.street_address }}, {{ addr.city }} - {{ addr.postal_code }}
+                  </div>
+                  <div style="color: #8591A0; font-size: 0.8rem; margin-top: 0.15rem;">
+                    Tel: {{ addr.phone_number }}
+                  </div>
+                </div>
+              </label>
+              {% endfor %}
+
+              <!-- Option for new address -->
+              <label class="address-card-radio" id="labelNewAddress">
+                <input type="radio" name="saved_address_id" value="new" onchange="toggleNewAddressForm(true)" />
+                <div>
+                  <strong style="color: #FFFFFF; font-size: 0.95rem;">+ Deliver to a New Address</strong>
+                  <div style="color: #8591A0; font-size: 0.8rem; margin-top: 0.15rem;">Enter another delivery address for your order.</div>
+                </div>
+              </label>
+            </div>
+            {% endif %}
+
+            <!-- New Address Form (hidden if saved address chosen) -->
+            <div id="newAddressFormWrap" style="{% if saved_addresses %}display: none; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 1.5rem;{% endif %}">
+              <div class="form-group-row">
+                <div class="form-group">
+                  <label class="form-label" for="full_name">Full Name *</label>
+                  <input type="text" id="full_name" name="full_name" class="form-control" value="{{ user.get_full_name|default:user.username }}" maxlength="60" placeholder="Full Name" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="phone">Phone Number *</label>
+                  <input type="tel" id="phone" name="phone" class="form-control" maxlength="10" inputmode="numeric" placeholder="10 Digits (e.g. 9876543210)" value="{{ profile.phone_number }}" required />
+                </div>
+              </div>
+
+              <div class="form-group-row">
+                <div class="form-group">
+                  <label class="form-label" for="email">Email Address *</label>
+                  <input type="email" id="email" name="email" class="form-control" value="{{ user.email }}" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="address_type">Address Type</label>
+                  <select id="address_type" name="address_type" class="form-control">
+                    <option value="home">Home</option>
+                    <option value="office">Office</option>
+                    <option value="other">Other</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="shipping_address">Street Address *</label>
+                <textarea id="shipping_address" name="shipping_address" class="form-control" rows="3" placeholder="House/Flat No., Building name, Street, Landmark" required>{{ profile.address|default:profile.default_delivery_address }}</textarea>
+              </div>
+
+              <div class="form-group-row">
+                <div class="form-group">
+                  <label class="form-label" for="city">City *</label>
+                  <input type="text" id="city" name="city" class="form-control" placeholder="Mumbai, Bengaluru, Delhi..." value="{{ profile.city }}" maxlength="40" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="postal_code">PIN Code *</label>
+                  <input type="text" id="postal_code" name="postal_code" class="form-control" maxlength="6" inputmode="numeric" placeholder="6 Digits (e.g. 400001)" value="{{ profile.postal_code }}" required />
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0; margin-top: 1rem;">
+              <label class="form-label" for="order_notes">Delivery Notes (Optional)</label>
+              <input type="text" id="order_notes" name="order_notes" class="form-control" placeholder="E.g., Call before delivery, landmark, etc." />
+            </div>
+          </div>
+
+          <!-- Payment Method Card -->
+          <div class="checkout-card">
+            <h2 class="checkout-title">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E5C158" stroke-width="2">
+                <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+                <line x1="1" y1="10" x2="23" y2="10"></line>
+              </svg>
+              2. Payment Method
+            </h2>
+
+            <!-- Saved Payment Options if any -->
+            {% if saved_payments %}
+            <div style="margin-bottom: 1.25rem;">
+              <div style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: #E5C158; font-weight: 600; margin-bottom: 0.75rem; display: flex; align-items: center; justify-content: space-between;">
+                <span>Saved Payment Methods</span>
+                <span style="font-size: 0.72rem; color: #8591A0; text-transform: none; font-weight: 400;">Quick 1-Click Verification</span>
+              </div>
+              {% for sp in saved_payments %}
+              <div class="saved-payment-card-wrapper" style="margin-bottom: 0.75rem;">
+                <label class="payment-option {% if forloop.first %}active{% endif %}" id="labelSavedPay{{ sp.id }}" style="margin-bottom: 0; cursor: pointer;">
+                  <input type="radio" name="payment_method" value="saved_{{ sp.id }}" {% if forloop.first %}checked{% endif %} onchange="onPaymentMethodSelected('saved_{{ sp.id }}')" />
+                  <div style="flex: 1;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                      <strong style="color: #FFFFFF; font-size: 0.95rem;">
+                        {% if sp.method_type == 'card' %}
+                          {{ sp.card_brand|default:"Card" }} ending in •••• {{ sp.card_last_four }}
+                        {% elif sp.method_type == 'upi' %}
+                          Saved UPI: {{ sp.upi_id }}
+                        {% else %}
+                          Net Banking ({{ sp.bank_name }})
+                        {% endif %}
+                      </strong>
+                      <span style="font-size: 0.68rem; background: rgba(110,231,183,0.15); color: #6EE7B7; padding: 2px 7px; border-radius: 4px; font-weight: 600;">Saved</span>
+                    </div>
+
+                    {% if sp.method_type == 'card' %}
+                    <div style="color: #8591A0; font-size: 0.78rem; margin-top: 0.25rem; display: flex; gap: 14px; flex-wrap: wrap;">
+                      <span>Cardholder: <strong style="color: #CBD5E1;">{{ sp.cardholder_name|default:user.get_full_name|default:user.username }}</strong></span>
+                      {% if sp.expiry_month and sp.expiry_year %}
+                      <span>Exp: <strong style="color: #CBD5E1;">{{ sp.expiry_month|stringformat:"02d" }}/{{ sp.expiry_year|stringformat:"s"|slice:"2:" }}</strong></span>
+                      {% endif %}
+                    </div>
+                    {% elif sp.method_type == 'upi' %}
+                    <div style="color: #8591A0; font-size: 0.78rem; margin-top: 0.25rem;">
+                      Instant UPI authorization via NPCI gateway.
+                    </div>
+                    {% else %}
+                    <div style="color: #8591A0; font-size: 0.78rem; margin-top: 0.25rem;">
+                      Pre-authorized banking portal for {{ sp.bank_name }}.
+                    </div>
+                    {% endif %}
+                  </div>
+                </label>
+
+                {% if sp.method_type == 'card' %}
+                <!-- Inline CVV Entry for Saved Card (PCI-DSS requirement: CVV is never stored in DB) -->
+                <div id="savedCardCvvBox_{{ sp.id }}" class="saved-card-cvv-panel" style="display: {% if forloop.first %}flex{% else %}none{% endif %}; align-items: center; justify-content: space-between; background: rgba(229,193,88,0.06); border: 1px solid rgba(229,193,88,0.25); border-top: none; border-radius: 0 0 10px 10px; padding: 10px 16px; margin-top: -2px;">
+                  <div style="font-size: 0.8rem; color: #E5C158; font-weight: 600; display: flex; align-items: center; gap: 6px;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#E5C158" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                    Enter 3-Digit CVV to Authorize:
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 8px;">
+                    <input type="password"
+                           id="saved_card_cvv_{{ sp.id }}"
+                           name="saved_card_cvv_{{ sp.id }}"
+                           maxlength="3"
+                           pattern="[0-9]{3}"
+                           inputmode="numeric"
+                           placeholder="•••"
+                           class="form-control"
+                           style="width: 85px; padding: 6px 10px; font-family: monospace; letter-spacing: 0.25em; text-align: center; font-size: 0.95rem; background: #0B0E14; border: 1px solid rgba(229,193,88,0.4);"
+                           oninput="this.value = this.value.replace(/\D/g, '').substring(0, 3);" />
+                    <span style="font-size: 0.72rem; color: #E5C158;">(Demo CVV: <strong>882</strong>)</span>
+                  </div>
+                </div>
+                {% endif %}
+              </div>
+              {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- Payment Methods Radio Options -->
+            <label class="payment-option {% if not saved_payments %}active{% endif %}" id="labelPayCod">
+              <input type="radio" name="payment_method" value="cod" {% if not saved_payments %}checked{% endif %} onchange="onPaymentMethodSelected('cod')" />
+              <div style="flex: 1;">
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                  <strong style="color: #FFFFFF; font-size: 0.95rem;">Cash on Delivery (COD)</strong>
+                  <span style="font-size: 0.7rem; background: rgba(255,255,255,0.08); color: #CBD5E1; padding: 2px 7px; border-radius: 4px;">Doorstep</span>
+                </div>
+                <div style="color: #8591A0; font-size: 0.8rem; margin-top: 0.15rem;">Pay using cash, card, or UPI when your timepiece arrives at your doorstep.</div>
+              </div>
+            </label>
+
+            <label class="payment-option" id="labelPayCard">
+              <input type="radio" name="payment_method" value="card" onchange="onPaymentMethodSelected('card')" />
+              <div style="flex: 1;">
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                  <strong style="color: #FFFFFF; font-size: 0.95rem;">Credit / Debit Card</strong>
+                  <div style="display: flex; gap: 4px;">
+                    <span style="font-size: 0.68rem; background: rgba(229,193,88,0.15); color: #E5C158; padding: 1px 5px; border-radius: 3px; font-weight: 600;">VISA</span>
+                    <span style="font-size: 0.68rem; background: rgba(229,193,88,0.15); color: #E5C158; padding: 1px 5px; border-radius: 3px; font-weight: 600;">MC</span>
+                    <span style="font-size: 0.68rem; background: rgba(229,193,88,0.15); color: #E5C158; padding: 1px 5px; border-radius: 3px; font-weight: 600;">RUPAY</span>
+                  </div>
+                </div>
+                <div style="color: #8591A0; font-size: 0.8rem; margin-top: 0.15rem;">Encrypted 256-bit SSL transaction via luxury payment gateway.</div>
+              </div>
+            </label>
+
+            <label class="payment-option" id="labelPayUpi">
+              <input type="radio" name="payment_method" value="upi" onchange="onPaymentMethodSelected('upi')" />
+              <div style="flex: 1;">
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                  <strong style="color: #FFFFFF; font-size: 0.95rem;">UPI (Google Pay, PhonePe, Paytm, QR)</strong>
+                  <span style="font-size: 0.7rem; background: rgba(110,231,183,0.15); color: #6EE7B7; padding: 2px 7px; border-radius: 4px; font-weight: 600;">Instant 0% Fee</span>
+                </div>
+                <div style="color: #8591A0; font-size: 0.8rem; margin-top: 0.15rem;">Pay instantly via UPI Virtual Payment Address (VPA).</div>
+              </div>
+            </label>
+
+            <label class="payment-option" id="labelPayNetbanking">
+              <input type="radio" name="payment_method" value="netbanking" onchange="onPaymentMethodSelected('netbanking')" />
+              <div style="flex: 1;">
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                  <strong style="color: #FFFFFF; font-size: 0.95rem;">Net Banking</strong>
+                  <span style="font-size: 0.7rem; background: rgba(96,165,250,0.15); color: #60A5FA; padding: 2px 7px; border-radius: 4px;">All Major Banks</span>
+                </div>
+                <div style="color: #8591A0; font-size: 0.8rem; margin-top: 0.15rem;">Direct private bank-to-bank settlement portal.</div>
+              </div>
+            </label>
+
+            <!-- INTERACTIVE PAYMENT DETAILS SUBPANELS -->
+            <div id="paymentDetailsContainer">
+
+              <!-- 1. Card Details Subpanel -->
+              <div id="panelCardDetails" class="payment-subpanel" style="display: none;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 0.85rem;">
+                  <div style="display: flex; align-items: center; gap: 8px;">
+                    <span style="color: #E5C158; font-size: 1.2rem;">💳</span>
+                    <strong style="color: #FFFFFF; font-size: 0.95rem;">Enter Card Details</strong>
+                  </div>
+                  <button type="button" id="btnFillDemoCard" class="demo-fill-btn" onclick="fillDemoCardDetails()">
+                    ⚡ Fill Test Card
+                  </button>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="card_number">Card Number *</label>
+                  <div style="position: relative;">
+                    <input type="text" id="card_number" name="card_number" class="form-control" placeholder="4532 8921 4410 8823" maxlength="19" autocomplete="cc-number" style="letter-spacing: 0.12em; font-family: monospace; font-size: 1.05rem;" oninput="formatCardNumberInput(this)" />
+                    <span id="cardBrandIndicator" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-size: 0.72rem; background: rgba(229,193,88,0.2); color: #E5C158; padding: 2px 7px; border-radius: 4px; font-weight: 700; display: none;">VISA</span>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="cardholder_name">Cardholder Full Name *</label>
+                  <input type="text" id="cardholder_name" name="cardholder_name" class="form-control" placeholder="e.g. Alen Thomas" autocomplete="cc-name" value="{{ user.get_full_name|default:user.username }}" />
+                </div>
+
+                <div class="form-group-row">
+                  <div class="form-group">
+                    <label class="form-label" for="card_expiry">Expiry Date (MM/YY) *</label>
+                    <input type="text" id="card_expiry" name="card_expiry" class="form-control" placeholder="12/28" maxlength="5" autocomplete="cc-exp" style="letter-spacing: 0.1em; font-family: monospace;" oninput="formatCardExpiryInput(this)" />
+                  </div>
+                  <div class="form-group">
+                    <div style="display: flex; justify-content: space-between; align-items: baseline;">
+                      <label class="form-label" for="card_cvv" style="margin-bottom: 0;">CVV / Security Code *</label>
+                      <span style="font-size: 0.72rem; color: #E5C158; font-weight: 600;">Demo CVV: 882</span>
+                    </div>
+                    <input type="password" id="card_cvv" name="card_cvv" class="form-control" placeholder="•••" maxlength="3" autocomplete="cc-csc" pattern="[0-9]{3}" inputmode="numeric" style="letter-spacing: 0.25em; font-family: monospace; margin-top: 0.35rem;" oninput="this.value = this.value.replace(/\D/g, '').substring(0, 3);" />
+                    <span style="font-size: 0.72rem; color: #8591A0; margin-top: 4px; display: block;">Enter <strong>882</strong> to approve, or any other 3 digits to test bank decline.</span>
+                  </div>
+                </div>
+
+                <label style="display: flex; align-items: center; gap: 8px; margin-top: 0.6rem; cursor: pointer; color: #CBD5E1; font-size: 0.85rem;">
+                  <input type="checkbox" name="save_card" value="on" checked style="accent-color: #E5C158; width: 16px; height: 16px;" />
+                  <span>Save this card securely for future purchases</span>
+                </label>
+              </div>
+
+              <!-- 2. UPI Details Subpanel -->
+              <div id="panelUpiDetails" class="payment-subpanel" style="display: none;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 0.85rem;">
+                  <div style="display: flex; align-items: center; gap: 8px;">
+                    <span style="color: #6EE7B7; font-size: 1.2rem;">📱</span>
+                    <strong style="color: #FFFFFF; font-size: 0.95rem;">Enter UPI ID / VPA</strong>
+                  </div>
+                  <button type="button" id="btnFillDemoUpi" class="demo-fill-btn" onclick="fillDemoUpiDetails()">
+                    ⚡ Fill Test UPI ID
+                  </button>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="upi_id">Virtual Payment Address (UPI ID) *</label>
+                  <input type="text" id="upi_id" name="upi_id" class="form-control" placeholder="e.g. user@okhdfcbank or yourname@upi" />
+
+                  <div style="display: flex; gap: 8px; margin-top: 0.75rem; align-items: center; flex-wrap: wrap;">
+                    <span style="color: #8591A0; font-size: 0.75rem;">Quick handles:</span>
+                    <span class="upi-pill" onclick="appendUpiSuffix('@okhdfcbank')">@okhdfcbank</span>
+                    <span class="upi-pill" onclick="appendUpiSuffix('@oksbi')">@oksbi</span>
+                    <span class="upi-pill" onclick="appendUpiSuffix('@paytm')">@paytm</span>
+                    <span class="upi-pill" onclick="appendUpiSuffix('@ybl')">@ybl</span>
+                  </div>
+                </div>
+
+                <label style="display: flex; align-items: center; gap: 8px; margin-top: 0.8rem; cursor: pointer; color: #CBD5E1; font-size: 0.85rem;">
+                  <input type="checkbox" name="save_upi" value="on" checked style="accent-color: #E5C158; width: 16px; height: 16px;" />
+                  <span>Save this UPI ID for instant 1-click checkout</span>
+                </label>
+              </div>
+
+              <!-- 3. Net Banking Subpanel -->
+              <div id="panelNetbankingDetails" class="payment-subpanel" style="display: none;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 0.85rem;">
+                  <div style="display: flex; align-items: center; gap: 8px;">
+                    <span style="color: #60A5FA; font-size: 1.2rem;">🏦</span>
+                    <strong style="color: #FFFFFF; font-size: 0.95rem;">Select Bank Portal</strong>
+                  </div>
+                  <button type="button" class="demo-fill-btn" onclick="selectDemoBank('HDFC Bank')">
+                    ⚡ Select HDFC Bank
+                  </button>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="bank_name">Choose Your Bank *</label>
+                  <select id="bank_name" name="bank_name" class="form-control">
+                    <option value="HDFC Bank">HDFC Bank</option>
+                    <option value="State Bank of India">State Bank of India (SBI)</option>
+                    <option value="ICICI Bank">ICICI Bank</option>
+                    <option value="Axis Bank">Axis Bank</option>
+                    <option value="Kotak Mahindra Bank">Kotak Mahindra Bank</option>
+                    <option value="Federal Bank">Federal Bank</option>
+                    <option value="Punjab National Bank">Punjab National Bank</option>
+                    <option value="Bank of Baroda">Bank of Baroda</option>
+                  </select>
+                </div>
+
+                <label style="display: flex; align-items: center; gap: 8px; margin-top: 0.8rem; cursor: pointer; color: #CBD5E1; font-size: 0.85rem;">
+                  <input type="checkbox" name="save_bank" value="on" style="accent-color: #E5C158; width: 16px; height: 16px;" />
+                  <span>Save this bank preference</span>
+                </label>
+              </div>
+
+              <!-- 4. COD Info Subpanel -->
+              <div id="panelCodDetails" class="payment-subpanel" style="display: {% if not saved_payments %}block{% else %}none{% endif %}; border-color: rgba(255,255,255,0.12);">
+                <div style="display: flex; align-items: flex-start; gap: 12px;">
+                  <span style="color: #E5C158; font-size: 1.3rem;">📦</span>
+                  <div>
+                    <strong style="color: #FFFFFF; font-size: 0.92rem;">Cash on Delivery Selected</strong>
+                    <p style="color: #94A3B8; font-size: 0.82rem; margin: 0.35rem 0 0; line-height: 1.45;">
+                      No advance payment required. You can inspect your luxury timepiece and settle via Cash, Card, or UPI upon doorstep delivery.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right Column: Order Summary Card -->
+        <div>
+          <div class="checkout-card" style="border-color: rgba(229, 193, 88, 0.35); position: sticky; top: 100px;">
+            <h3 style="font-family: var(--font-serif); font-size: 1.6rem; color: #FFFFFF; margin-bottom: 1.5rem;">
+              Order Summary
+            </h3>
+
+            <!-- Item list -->
+            <div style="display: flex; flex-direction: column; gap: 1rem; margin-bottom: 1.5rem; max-height: 320px; overflow-y: auto; padding-right: 0.5rem;">
+              {% for item in cart_items %}
+              {% with p=item.get_product %}
+              <div style="display: flex; gap: 1rem; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 0.8rem;">
+                <img src="{% if item.variant and item.variant.get_image_url %}{{ item.variant.get_image_url }}{% else %}{{ p.get_image_url }}{% endif %}" alt="{{ p.name }}" style="width: 56px; height: 56px; object-fit: cover; border-radius: 8px; border: 1px solid rgba(229,193,88,0.2);" />
+                <div style="flex: 1;">
+                  <div style="display: flex; gap: 4px; align-items: center; margin-bottom: 2px;">
+                    <span style="font-size: 0.65rem; text-transform: uppercase; color: #8591A0; border: 1px solid rgba(255,255,255,0.12); border-radius: 3px; padding: 1px 4px;">{{ p.category.name|default:p.get_category_type_display }}</span>
+                    {% if p.collection %}
+                    <span style="font-size: 0.65rem; text-transform: uppercase; color: #E5C158; border: 1px solid rgba(229,193,88,0.3); border-radius: 3px; padding: 1px 4px;">✦ {{ p.collection.name }}</span>
+                    {% endif %}
+                  </div>
+                  <div style="color: #FFFFFF; font-weight: 600; font-size: 0.92rem;">{{ p.name }}</div>
+                  {% if item.variant %}
+                  <div style="display: inline-flex; align-items: center; gap: 4px; background: rgba(229,193,88,0.12); border: 1px solid rgba(229,193,88,0.3); border-radius: 4px; padding: 2px 7px; font-size: 0.72rem; color: #E5C158; margin-top: 3px; font-weight: 600;">
+                    <span>&#9670;</span> {{ item.variant.name }} &bull; {{ item.variant.dial_color }} Dial / {{ item.variant.get_strap }}
+                  </div>
+                  {% endif %}
+                  <div style="color: #8591A0; font-size: 0.78rem; margin-top: 2px;">
+                    Qty: {{ item.quantity }} &times; Rs {% if item.variant %}{{ item.variant.get_price|floatformat:2 }}{% else %}{{ p.discount_price|default:p.price|floatformat:2 }}{% endif %}
+                  </div>
+                </div>
+                <div style="color: #E5C158; font-weight: 600; font-size: 0.95rem;">
+                  Rs {{ item.subtotal|floatformat:2 }}
+                </div>
+              </div>
+              {% endwith %}
+              {% endfor %}
+            </div>
+
+            <!-- Offer / Promo Code Box in Checkout -->
+            <div style="background: rgba(6, 9, 14, 0.65); border: 1px solid rgba(229, 193, 88, 0.25); border-radius: 10px; padding: 0.9rem 1rem; margin-bottom: 1.25rem;">
+              <div style="font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.1em; color: #E5C158; font-weight: 600; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.4rem;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+                  <line x1="7" y1="7" x2="7.01" y2="7"></line>
+                </svg>
+                <span>Offer Code</span>
+              </div>
+
+              {% if applied_offer %}
+              <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 6px; padding: 0.55rem 0.75rem;">
+                <div>
+                  <div style="font-size: 0.85rem; font-weight: 700; color: #34D399;">
+                    &#10003; {{ applied_offer.code }} ({{ applied_offer.discount_percentage }}% OFF)
+                  </div>
+                  <div style="font-size: 0.72rem; color: #94A3B8;">{{ applied_offer.title }}</div>
+                </div>
+                <button type="button" onclick="handleCheckoutRemoveOffer(event)" style="background: none; border: none; color: #EF4444; font-size: 0.75rem; cursor: pointer; text-decoration: underline; padding: 0.2rem 0.4rem;">
+                  Remove
+                </button>
+              </div>
+              {% else %}
+              <div style="display: flex; gap: 0.45rem; margin: 0;">
+                <input
+                  type="text"
+                  id="checkoutOfferCodeInput"
+                  placeholder="e.g. CHRONOVA10"
+                  style="flex: 1; background: rgba(7, 10, 14, 0.9); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 6px; padding: 0.5rem 0.75rem; color: #FFFFFF; font-size: 0.82rem; font-family: monospace; text-transform: uppercase;"
+                  autocomplete="off"
+                  onkeydown="if(event.key === 'Enter'){ event.preventDefault(); event.stopPropagation(); handleCheckoutApplyOffer(event); }"
+                />
+                <button
+                  type="button"
+                  id="btnApplyCheckoutOffer"
+                  onclick="handleCheckoutApplyOffer(event)"
+                  style="background: #E5C158; border: none; color: #06090E; font-weight: 700; font-size: 0.82rem; padding: 0.5rem 0.9rem; border-radius: 6px; cursor: pointer; transition: opacity 0.2s;"
+                >
+                  Apply
+                </button>
+              </div>
+              <div id="checkoutOfferMsg" style="display: none; font-size: 0.78rem; margin-top: 0.45rem; padding-left: 2px;"></div>
+              {% endif %}
+            </div>
+
+            <!-- Cost breakdown -->
+            <div style="display: flex; justify-content: space-between; font-size: 0.9rem; color: #CBD5E1; margin-bottom: 0.75rem;">
+              <span>Subtotal</span>
+              <span>Rs {{ subtotal|default:total_amount|floatformat:2 }}</span>
+            </div>
+
+            {% if applied_offer %}
+            <div style="display: flex; justify-content: space-between; font-size: 0.9rem; color: #34D399; margin-bottom: 0.75rem; font-weight: 600;">
+              <span>Offer Discount ({{ applied_offer.discount_percentage }}% Off)</span>
+              <span>- Rs {{ discount_amount|floatformat:2 }}</span>
+            </div>
+            {% endif %}
+
+            <div style="display: flex; justify-content: space-between; font-size: 0.9rem; color: #CBD5E1; margin-bottom: 0.75rem;">
+              <span>Express Shipping</span>
+              <span style="color: #6EE7B7;">Complimentary</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 0.9rem; color: #CBD5E1; margin-bottom: 0.75rem;">
+              <span>5-Year Warranty</span>
+              <span style="color: #6EE7B7;">Registered</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 0.9rem; color: #CBD5E1; margin-bottom: 1.5rem;">
+              <span>Taxes &amp; Duties</span>
+              <span>Inclusive</span>
+            </div>
+
+            <div style="border-top: 1px solid rgba(255,255,255,0.12); padding-top: 1rem; display: flex; justify-content: space-between; font-size: 1.35rem; font-weight: 700; color: #FFFFFF; margin-bottom: 2rem;">
+              <span>Total Payable</span>
+              <span style="color: #E5C158;">Rs {{ total_amount|floatformat:2 }}</span>
+            </div>
+
+            <button type="submit" id="checkoutSubmitBtn" class="btn-hero-primary" style="width: 100%; justify-content: center; font-size: 1rem; padding: 1.1rem;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              </svg>
+              <span id="submitBtnText">Confirm &amp; Place Order</span>
+            </button>
+
+            <div style="margin-top: 1.25rem; text-align: center; font-size: 0.75rem; color: #64748B;">
+              By placing your order, you agree to Chronova's terms of service and delivery policy.
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </form>
+
+  </main>
+
+  <script>
+    // BFCache (Back-Forward Cache) Protection:
+    // If user presses back arrow into checkout after placing order, redirect to cart/shop
+    window.addEventListener('pageshow', function(event) {
+      if (event.persisted || (window.performance && window.performance.getEntriesByType && window.performance.getEntriesByType('navigation')[0] && window.performance.getEntriesByType('navigation')[0].type === 'back_forward')) {
+        window.location.replace("{% url 'cart_view' %}");
+      }
+    });
+
+    // Floating Luxury Error Toast (Fixed to Viewport - Zero Scrolling)
+    let toastTimeout = null;
+    function showCheckoutError(msg, targetInput) {
+      const toast = document.getElementById('floatingErrorToast');
+      const toastMsg = document.getElementById('floatingToastMessage');
+      if (toast && toastMsg) {
+        toastMsg.textContent = msg;
+        toast.style.display = 'block';
+        void toast.offsetWidth; // Reflow
+        toast.classList.add('show');
+
+        if (toastTimeout) clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          dismissFloatingToast();
+        }, 7000);
+      }
+
+      // Also populate static container if present, but DO NOT scroll away!
+      const container = document.getElementById('checkoutMessagesContainer');
+      if (container) {
+        container.innerHTML = `
+          <div class="messages-container" style="margin-bottom: 2rem;">
+            <div class="alert-msg error" style="padding: 1.1rem 1.4rem; border-radius: 12px; margin-bottom: 1rem; font-size: 0.95rem; display: flex; align-items: center; gap: 0.85rem; background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.45); color: #FCA5A5; box-shadow: 0 4px 20px rgba(239, 68, 68, 0.15);">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+              <div style="flex: 1; font-weight: 500;">${msg}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (targetInput) {
+        targetInput.classList.remove('input-error-shake');
+        void targetInput.offsetWidth; // Trigger reflow
+        targetInput.classList.add('input-error-shake');
+        targetInput.focus();
+      }
+
+      const submitBtn = document.getElementById('checkoutSubmitBtn');
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.style.opacity = '1';
+        submitBtn.style.cursor = 'pointer';
+        const txt = document.getElementById('submitBtnText');
+        if (txt) txt.textContent = 'Confirm & Place Order';
+      }
+    }
+
+    function dismissFloatingToast() {
+      const toast = document.getElementById('floatingErrorToast');
+      if (toast) {
+        toast.classList.remove('show');
+        setTimeout(() => { toast.style.display = 'none'; }, 350);
+      }
+    }
+
+    // Auto-display floating toast if server rendered messages on page load
+    document.addEventListener('DOMContentLoaded', function() {
+      const serverErr = document.querySelector('#checkoutMessagesContainer .alert-msg.error');
+      if (serverErr && serverErr.textContent.trim()) {
+        showCheckoutError(serverErr.textContent.trim());
+      }
+    });
+
+    // Whole-Page Immersive Payment Processing & Confirmed Booking
+    const checkoutForm = document.getElementById('checkoutForm');
+    const submitBtn = document.getElementById('checkoutSubmitBtn');
+    const modalEl = document.getElementById('luxuryPaymentModal');
+    const stageProc = document.getElementById('modalStageProcessing');
+    const stageSucc = document.getElementById('modalStageSuccess');
+    const progressBar = document.getElementById('modalProgressBar');
+    const procSubtext = document.getElementById('modalProcessingSubtext');
+
+    if (checkoutForm && submitBtn) {
+      // Offer code handlers for Checkout without triggering form submission
+    window.handleCheckoutApplyOffer = async function(event) {
+      if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      const input = document.getElementById('checkoutOfferCodeInput');
+      const btn = document.getElementById('btnApplyCheckoutOffer');
+      const msgEl = document.getElementById('checkoutOfferMsg');
+      const code = (input ? input.value : '').trim();
+
+      if (!code) {
+        if (msgEl) {
+          msgEl.style.display = 'block';
+          msgEl.style.color = '#EF4444';
+          msgEl.textContent = 'Please enter an offer code.';
+        }
+        return;
+      }
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Applying...';
+      }
+      if (msgEl) {
+        msgEl.style.display = 'none';
+      }
+
+      try {
+        const csrfEl = document.querySelector('[name=csrfmiddlewaretoken]');
+        const csrfToken = csrfEl ? csrfEl.value : '';
+        const formData = new FormData();
+        formData.append('offer_code', code);
+
+        const resp = await fetch("{% url 'apply_offer' %}", {
+          method: 'POST',
+          headers: {
+            'X-CSRFToken': csrfToken,
+            'X-Requested-With': 'XMLHttpRequest',
+            'Accept': 'application/json'
+          },
+          body: formData
+        });
+
+        const data = await resp.json();
+        if (data.success) {
+          window.location.reload();
+        } else {
+          if (msgEl) {
+            msgEl.style.display = 'block';
+            msgEl.style.color = '#EF4444';
+            msgEl.textContent = data.message || 'Invalid or inactive offer code.';
+          }
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = 'Apply';
+          }
+        }
+      } catch (err) {
+        console.error('Error applying offer code:', err);
+        window.location.reload();
+      }
+    };
+
+    window.handleCheckoutRemoveOffer = async function(event) {
+      if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      try {
+        const csrfEl = document.querySelector('[name=csrfmiddlewaretoken]');
+        const csrfToken = csrfEl ? csrfEl.value : '';
+        await fetch("{% url 'remove_offer' %}", {
+          method: 'POST',
+          headers: {
+            'X-CSRFToken': csrfToken,
+            'X-Requested-With': 'XMLHttpRequest',
+            'Accept': 'application/json'
+          }
+        });
+        window.location.reload();
+      } catch (err) {
+        window.location.reload();
+      }
+    };
+
+    checkoutForm.addEventListener('submit', async function(e) {
+        // Prevent accidental submission if triggered from offer input
+        if (document.activeElement && document.activeElement.id === 'checkoutOfferCodeInput') {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          return false;
+        }
+        e.preventDefault();
+
+        // 0. Address Validation if using new address
+        const savedAddrRadio = document.querySelector('input[name="saved_address_id"]:checked');
+        const isUsingNewAddress = !savedAddrRadio || savedAddrRadio.value === 'new';
+        if (isUsingNewAddress) {
+          const fn = document.getElementById('full_name');
+          const ph = document.getElementById('phone');
+          const sa = document.getElementById('shipping_address');
+          const ct = document.getElementById('city');
+          const pc = document.getElementById('postal_code');
+
+          if (!fn || !fn.value.trim()) {
+            showCheckoutError('Full Name cannot be empty or contain only spaces.', fn);
+            return false;
+          }
+          if (!/^[a-zA-Z\s]+$/.test(fn.value.trim())) {
+            showCheckoutError('Full Name must contain only letters and spaces.', fn);
+            return false;
+          }
+          if (!ph || ph.value.replace(/\D/g, '').length !== 10) {
+            showCheckoutError('Phone Number must contain exactly 10 digits.', ph);
+            return false;
+          }
+          if (!sa || sa.value.trim().length < 5) {
+            showCheckoutError('Street address must be at least 5 characters long and cannot be only spaces.', sa);
+            return false;
+          }
+          if (!ct || !ct.value.trim()) {
+            showCheckoutError('City cannot be empty or contain only spaces.', ct);
+            return false;
+          }
+          if (!/^[a-zA-Z\s]+$/.test(ct.value.trim())) {
+            showCheckoutError('City must contain only letters and spaces.', ct);
+            return false;
+          }
+          if (!pc || pc.value.replace(/\D/g, '').length !== 6) {
+            showCheckoutError('PIN / Postal Code must contain exactly 6 digits.', pc);
+            return false;
+          }
+        }
+
+        // 1. Client-Side Input Validations
+        const selectedMethodRadio = document.querySelector('input[name="payment_method"]:checked');
+        const selectedMethod = selectedMethodRadio ? selectedMethodRadio.value : 'cod';
+
+        // Validate Card details if paying by new Card
+        if (selectedMethod === 'card') {
+          const cardNum = document.getElementById('card_number');
+          const cardHolder = document.getElementById('cardholder_name');
+          const cardExp = document.getElementById('card_expiry');
+          const cardCvv = document.getElementById('card_cvv');
+
+          if (!cardNum || cardNum.value.replace(/\D/g, '').length !== 16) {
+            showCheckoutError('Please enter a complete 16-digit card number.', cardNum);
+            return false;
+          }
+          if (!cardHolder || !cardHolder.value.trim()) {
+            showCheckoutError('Please enter the cardholder full name.', cardHolder);
+            return false;
+          }
+          if (!cardExp || !cardExp.value.includes('/') || cardExp.value.trim().length < 5) {
+            showCheckoutError('Please enter a valid expiry date in MM/YY format.', cardExp);
+            return false;
+          }
+          if (!cardCvv || cardCvv.value.trim().length !== 3) {
+            showCheckoutError('Please enter the 3-digit CVV security code on the back of your card.', cardCvv);
+            return false;
+          }
+          // Strict Mock Gateway CVV Check: Must be '882'
+          if (cardCvv.value.trim() !== '882') {
+            showCheckoutError(`Bank Authorization Failed: The CVV entered (${cardCvv.value.trim()}) does not match the card issuer's records. Transaction declined by bank. (Demo Note: Enter 882 for approved authorization).`, cardCvv);
+            return false;
+          }
+        }
+
+        // Validate Saved Card CVV if paying with saved card
+        if (selectedMethod.startsWith('saved_')) {
+          const spId = selectedMethod.replace('saved_', '');
+          const savedCvvInp = document.getElementById(`saved_card_cvv_${spId}`);
+          if (savedCvvInp) {
+            if (!savedCvvInp.value.trim() || savedCvvInp.value.trim().length !== 3) {
+              showCheckoutError('Please enter the 3-digit CVV security code for your saved card.', savedCvvInp);
+              return false;
+            }
+            if (savedCvvInp.value.trim() !== '882') {
+              showCheckoutError(`Bank Authorization Failed: Incorrect CVV (${savedCvvInp.value.trim()}) entered for your saved card. Transaction declined by bank. (Demo Note: Enter 882 for approved authorization).`, savedCvvInp);
+              return false;
+            }
+          }
+        }
+
+        // Lock submit button
+        submitBtn.disabled = true;
+        submitBtn.style.opacity = '0.7';
+        submitBtn.style.cursor = 'not-allowed';
+        const txt = document.getElementById('submitBtnText');
+        if (txt) txt.textContent = 'Contacting Gateway...';
+
+        // 2. Open Whole-Page Immersive Takeover (Stage 1: Browsing Signal)
+        if (modalEl) {
+          modalEl.style.display = 'flex';
+          void modalEl.offsetWidth;
+          modalEl.classList.add('active');
+          if (stageProc) stageProc.style.display = 'block';
+          if (stageSucc) stageSucc.style.display = 'none';
+          if (progressBar) {
+            progressBar.style.width = '0%';
+            setTimeout(() => { progressBar.style.width = '100%'; }, 50);
+          }
+        }
+
+        // Step-by-step browsing status text updates
+        const timer1 = setTimeout(() => {
+          if (procSubtext) procSubtext.textContent = 'Verifying cryptographic 256-bit handshake with issuing bank...';
+        }, 700);
+
+        const timer2 = setTimeout(() => {
+          if (procSubtext) procSubtext.textContent = 'Reserving vault allocation and assigning certified serial...';
+        }, 1400);
+
+        // 3. Submit form asynchronously with enforced 2.2s authentic banking "lag feel"
+        const formData = new FormData(checkoutForm);
+        const submitUrl = checkoutForm.action || window.location.href;
+
+        try {
+          const [response] = await Promise.all([
+            fetch(submitUrl, {
+              method: 'POST',
+              body: formData,
+              headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+              }
+            }),
+            new Promise(resolve => setTimeout(resolve, 2200)) // 2.2s realistic lag feel
+          ]);
+
+          clearTimeout(timer1);
+          clearTimeout(timer2);
+
+          // Handle response
+          if (response.ok) {
+            const data = await response.json().catch(() => null);
+            const redirectUrl = data?.redirect_url || response.url;
+
+            // STAGE 2: Reveal Satisfying Green Tick & Confirmed Booking
+            if (stageProc) stageProc.style.display = 'none';
+            if (stageSucc) stageSucc.style.display = 'block';
+
+            // Wait 1.3 seconds so user feels the triumph of confirmed booking
+            setTimeout(() => {
+              window.location.href = redirectUrl;
+            }, 1300);
+          } else {
+            // Error from server
+            const errData = await response.json().catch(() => null);
+            const errMsg = errData?.message || 'Transaction could not be completed. Please review your details and try again.';
+
+            if (modalEl) {
+              modalEl.classList.remove('active');
+              setTimeout(() => { modalEl.style.display = 'none'; }, 350);
+            }
+            showCheckoutError(errMsg);
+          }
+        } catch (err) {
+          clearTimeout(timer1);
+          clearTimeout(timer2);
+          if (modalEl) {
+            modalEl.classList.remove('active');
+            setTimeout(() => { modalEl.style.display = 'none'; }, 350);
+          }
+          showCheckoutError('Network error during gateway authorization. Please check your connection and try again.');
+        }
+      });
+    }
+
+    function toggleNewAddressForm(show) {
+      const formWrap = document.getElementById('newAddressFormWrap');
+      if (formWrap) {
+        formWrap.style.display = show ? 'block' : 'none';
+      }
+      document.querySelectorAll('.address-card-radio').forEach(el => el.classList.remove('active'));
+      const checked = document.querySelector('input[name="saved_address_id"]:checked');
+      if (checked) {
+        checked.closest('.address-card-radio').classList.add('active');
+      }
+    }
+
+    function onPaymentMethodSelected(method) {
+      document.querySelectorAll('.payment-option').forEach(el => el.classList.remove('active'));
+      const activeRadio = document.querySelector(`input[name="payment_method"][value="${method}"]`);
+      if (activeRadio) {
+        activeRadio.closest('.payment-option').classList.add('active');
+      }
+
+      // Hide all new-method panels
+      const cardPanel = document.getElementById('panelCardDetails');
+      const upiPanel = document.getElementById('panelUpiDetails');
+      const netbankingPanel = document.getElementById('panelNetbankingDetails');
+      const codPanel = document.getElementById('panelCodDetails');
+
+      if (cardPanel) cardPanel.style.display = (method === 'card') ? 'block' : 'none';
+      if (upiPanel) upiPanel.style.display = (method === 'upi') ? 'block' : 'none';
+      if (netbankingPanel) netbankingPanel.style.display = (method === 'netbanking') ? 'block' : 'none';
+      if (codPanel) codPanel.style.display = (method === 'cod') ? 'block' : 'none';
+
+      // Hide all saved card CVV panels and clear requirements
+      document.querySelectorAll('.saved-card-cvv-panel').forEach(panel => {
+        panel.style.display = 'none';
+      });
+      document.querySelectorAll('.saved-card-cvv-panel input').forEach(inp => {
+        inp.required = false;
+      });
+
+      // If user selected a saved card, show its CVV input
+      if (method && method.startsWith('saved_')) {
+        const spId = method.replace('saved_', '');
+        const cvvBox = document.getElementById(`savedCardCvvBox_${spId}`);
+        const cvvInp = document.getElementById(`saved_card_cvv_${spId}`);
+        if (cvvBox) cvvBox.style.display = 'flex';
+        if (cvvInp) cvvInp.required = true;
+      }
+
+      // Toggle HTML5 required attributes so unused payment forms don't block submission
+      const cardNum = document.getElementById('card_number');
+      const cardHolder = document.getElementById('cardholder_name');
+      const cardExp = document.getElementById('card_expiry');
+      const cardCvv = document.getElementById('card_cvv');
+      const upiInput = document.getElementById('upi_id');
+
+      if (cardNum) cardNum.required = (method === 'card');
+      if (cardHolder) cardHolder.required = (method === 'card');
+      if (cardExp) cardExp.required = (method === 'card');
+      if (cardCvv) cardCvv.required = (method === 'card');
+      if (upiInput) upiInput.required = (method === 'upi');
+    }
+
+    function formatCardNumberInput(input) {
+      let val = input.value.replace(/\D/g, '').substring(0, 16);
+      let formatted = val.match(/.{1,4}/g)?.join(' ') || val;
+      input.value = formatted;
+
+      // Card Brand Detection
+      const badge = document.getElementById('cardBrandIndicator');
+      if (badge) {
+        if (val.startsWith('4')) {
+          badge.textContent = 'VISA';
+          badge.style.display = 'block';
+        } else if (val.startsWith('5') || val.startsWith('2')) {
+          badge.textContent = 'MASTERCARD';
+          badge.style.display = 'block';
+        } else if (val.startsWith('6')) {
+          badge.textContent = 'RUPAY';
+          badge.style.display = 'block';
+        } else if (val.startsWith('3')) {
+          badge.textContent = 'AMEX';
+          badge.style.display = 'block';
+        } else {
+          badge.style.display = 'none';
+        }
+      }
+    }
+
+    // Auto-formatting Expiry Date (MM/YY)
+    function formatCardExpiryInput(input) {
+      let val = input.value.replace(/\D/g, '').substring(0, 4);
+      if (val.length >= 2) {
+        input.value = val.substring(0, 2) + '/' + val.substring(2);
+      } else {
+        input.value = val;
+      }
+    }
+
+    // 1-Click Demo Card Filler
+    function fillDemoCardDetails() {
+      const cardNum = document.getElementById('card_number');
+      const cardHolder = document.getElementById('cardholder_name');
+      const cardExp = document.getElementById('card_expiry');
+      const cardCvv = document.getElementById('card_cvv');
+
+      if (cardNum) {
+        cardNum.value = '4532 8821 9012 4128';
+        formatCardNumberInput(cardNum);
+      }
+      if (cardHolder && !cardHolder.value.trim()) {
+        cardHolder.value = 'Alen Thomas';
+      }
+      if (cardExp) cardExp.value = '12/28';
+      if (cardCvv) cardCvv.value = '882';
+
+      // Visual pulse feedback
+      const panel = document.getElementById('panelCardDetails');
+      if (panel) {
+        panel.style.borderColor = '#6EE7B7';
+        setTimeout(() => { panel.style.borderColor = 'rgba(229, 193, 88, 0.35)'; }, 600);
+      }
+    }
+
+    // 1-Click Demo UPI Filler
+    function fillDemoUpiDetails() {
+      const upiInput = document.getElementById('upi_id');
+      if (upiInput) {
+        upiInput.value = 'alen.thomas@okhdfcbank';
+      }
+      const panel = document.getElementById('panelUpiDetails');
+      if (panel) {
+        panel.style.borderColor = '#6EE7B7';
+        setTimeout(() => { panel.style.borderColor = 'rgba(229, 193, 88, 0.35)'; }, 600);
+      }
+    }
+
+    function appendUpiSuffix(suffix) {
+      const upiInput = document.getElementById('upi_id');
+      if (upiInput) {
+        let prefix = upiInput.value.split('@')[0] || 'user';
+        upiInput.value = prefix + suffix;
+      }
+    }
+
+    function selectDemoBank(bankName) {
+      const select = document.getElementById('bank_name');
+      if (select) {
+        select.value = bankName;
+      }
+      const panel = document.getElementById('panelNetbankingDetails');
+      if (panel) {
+        panel.style.borderColor = '#60A5FA';
+        setTimeout(() => { panel.style.borderColor = 'rgba(229, 193, 88, 0.35)'; }, 600);
+      }
+    }
+
+    // Initialize payment selection listener
+    document.querySelectorAll('.payment-option input[type="radio"]').forEach(radio => {
+      radio.addEventListener('change', () => {
+        onPaymentMethodSelected(radio.value);
+      });
+    });
+  </script>
+  <script src="{% static 'js/form_validation.js' %}"></script>
+</body>
+</html>

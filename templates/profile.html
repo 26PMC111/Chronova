@@ -1,0 +1,743 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Profile & Saved Addresses | Chronova Watches</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'css/store.css' %}?v=12" />
+  <style>
+    .profile-hero {
+      background: linear-gradient(180deg, rgba(229,193,88,0.06) 0%, rgba(13,17,24,0) 100%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      padding: 3rem 2rem 2.5rem;
+      margin-bottom: 3rem;
+    }
+    .profile-hero-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 2rem;
+    }
+    .profile-user-summary {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+    }
+    .profile-avatar-large {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #E5C158, #9A7B2C);
+      color: #06090E;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      font-weight: 700;
+      box-shadow: 0 0 25px rgba(229, 193, 88, 0.35);
+      border: 3px solid rgba(255, 255, 255, 0.15);
+      flex-shrink: 0;
+    }
+    .profile-name-title {
+      font-family: var(--font-serif);
+      font-size: 2.2rem;
+      color: #FFFFFF;
+      margin: 0 0 0.3rem;
+      line-height: 1.2;
+    }
+    .profile-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      padding: 0.2rem 0.65rem;
+      border-radius: 4px;
+      background: rgba(229, 193, 88, 0.15);
+      color: #E5C158;
+      border: 1px solid rgba(229, 193, 88, 0.3);
+      font-weight: 600;
+    }
+    .profile-stats-row {
+      display: flex;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+    .profile-stat-box {
+      background: rgba(13, 17, 24, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 0.9rem 1.4rem;
+      text-align: center;
+      min-width: 100px;
+      text-decoration: none;
+      transition: all 0.25s ease;
+    }
+    .profile-stat-box:hover {
+      border-color: rgba(229, 193, 88, 0.4);
+      transform: translateY(-2px);
+    }
+    .profile-stat-num {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #E5C158;
+    }
+    .profile-stat-lbl {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #8591A0;
+      margin-top: 0.2rem;
+    }
+
+    .profile-grid {
+      max-width: 1200px;
+      margin: 0 auto 5rem;
+      padding: 0 2rem;
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 2.5rem;
+      align-items: start;
+    }
+    .card-box {
+      background: rgba(13, 17, 24, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 2.2rem;
+      backdrop-filter: blur(12px);
+    }
+    .card-box-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.8rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      padding-bottom: 1rem;
+    }
+    .card-box-title {
+      font-family: var(--font-serif);
+      font-size: 1.6rem;
+      color: #FFFFFF;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    /* Form Styles */
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+    .form-label {
+      display: block;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #CBD5E1;
+      margin-bottom: 0.4rem;
+      font-weight: 500;
+    }
+    .form-control {
+      width: 100%;
+      background: rgba(6, 9, 14, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      color: #FFFFFF;
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      transition: all 0.25s ease;
+      box-sizing: border-box;
+    }
+    .form-control:focus {
+      outline: none;
+      border-color: #E5C158;
+      box-shadow: 0 0 0 3px rgba(229, 193, 88, 0.15);
+    }
+    .form-control[readonly] {
+      background: rgba(255, 255, 255, 0.03);
+      color: #64748B;
+      cursor: not-allowed;
+      border-color: rgba(255, 255, 255, 0.06);
+    }
+
+    /* Address Cards */
+    .addr-card {
+      background: rgba(6, 9, 14, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 1.4rem;
+      margin-bottom: 1.2rem;
+      transition: all 0.25s ease;
+      position: relative;
+    }
+    .addr-card.is-default {
+      border-color: rgba(229, 193, 88, 0.5);
+      background: rgba(229, 193, 88, 0.03);
+    }
+    .addr-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+    }
+    .addr-type-pill {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-weight: 600;
+      color: #CBD5E1;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 0.18rem 0.6rem;
+      border-radius: 4px;
+    }
+    .addr-default-badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #E5C158;
+      background: rgba(229, 193, 88, 0.15);
+      border: 1px solid rgba(229, 193, 88, 0.3);
+      padding: 0.18rem 0.6rem;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+    .addr-name {
+      color: #FFFFFF;
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+    }
+    .addr-text {
+      color: #94A3B8;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      margin-bottom: 0.35rem;
+    }
+    .addr-phone {
+      color: #CBD5E1;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    .addr-actions {
+      display: flex;
+      gap: 0.85rem;
+      margin-top: 1.2rem;
+      padding-top: 0.9rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      align-items: center;
+    }
+    .addr-btn {
+      background: none;
+      border: none;
+      font-size: 0.82rem;
+      cursor: pointer;
+      padding: 0;
+      text-decoration: underline;
+      transition: color 0.2s ease;
+    }
+    .addr-btn-default {
+      color: #E5C158;
+    }
+    .addr-btn-edit {
+      color: #93C5FD;
+    }
+    .addr-btn-delete {
+      color: #F87171;
+    }
+    .addr-btn:hover {
+      opacity: 0.8;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(8px);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      box-sizing: border-box;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-window {
+      background: #0D1118;
+      border: 1px solid rgba(229, 193, 88, 0.3);
+      border-radius: 16px;
+      max-width: 540px;
+      width: 100%;
+      padding: 2.2rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    /* Notifications */
+    .messages-container {
+      max-width: 1200px;
+      margin: 1.5rem auto 0;
+      padding: 0 2rem;
+    }
+    .alert-msg {
+      padding: 1rem 1.25rem;
+      border-radius: 10px;
+      margin-bottom: 1rem;
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .alert-msg.success {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6EE7B7;
+    }
+    .alert-msg.error {
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #FCA5A5;
+    }
+    .alert-msg.info {
+      background: rgba(229, 193, 88, 0.12);
+      border: 1px solid rgba(229, 193, 88, 0.35);
+      color: #E5C158;
+    }
+
+    @media (max-width: 900px) {
+      .profile-grid {
+        grid-template-columns: 1fr;
+      }
+      .profile-hero-inner {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body class="store-body">
+
+  <!-- Header -->
+  <header class="store-header">
+    <div class="nav-container">
+      <a href="{% url 'home' %}" class="nav-brand">
+        <div class="brand-icon-c"></div>
+        <span class="brand-text">CHRONOVA</span>
+      </a>
+      <div class="nav-actions">
+        {% if user.is_staff or user.is_superuser %}
+        <a href="{% url 'admin_dashboard' %}" class="btn-nav-login" style="background: rgba(229,193,88,0.2); border: 1px solid #E5C158; color: #E5C158; font-weight: 700;">&#9881; Admin Portal</a>
+        {% endif %}
+        <a href="{% url 'home' %}#catalog" class="btn-nav-register">&larr; Back to Shop</a>
+        <a href="{% url 'my_orders' %}" class="btn-nav-login">My Orders</a>
+        <a href="{% url 'wishlist' %}" class="btn-nav-login">Wishlist</a>
+        <a href="{% url 'cart_view' %}" class="btn-nav-login">Cart ({{ cart_count }})</a>
+        <a href="{% url 'logout' %}" class="btn-logout-link" title="Sign Out">Sign Out</a>
+      </div>
+    </div>
+  </header>
+
+  {% include 'includes/flash_messages.html' %}
+
+  <!-- Hero Profile Banner -->
+  <section class="profile-hero">
+    <div class="profile-hero-inner">
+      <div class="profile-user-summary">
+        <div class="profile-avatar-large">
+          {{ user.first_name|default:user.username|slice:":1"|upper }}
+        </div>
+        <div>
+          <div style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.15em; color: #E5C158; font-weight: 600; margin-bottom: 0.25rem;">
+            Account Overview
+          </div>
+          <h1 class="profile-name-title">{{ user.get_full_name|default:user.username }}</h1>
+          <div style="display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap;">
+            <span class="profile-tag">{{ profile.get_role_display|default:"Customer" }}</span>
+            <span style="font-size: 0.85rem; color: #8591A0;">&bull; Member since {{ user.date_joined|date:"M Y" }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="profile-stats-row">
+        <a href="{% url 'my_orders' %}" class="profile-stat-box">
+          <div class="profile-stat-num">{{ total_orders }}</div>
+          <div class="profile-stat-lbl">Orders Placed</div>
+        </a>
+        <a href="#addressesSection" class="profile-stat-box">
+          <div class="profile-stat-num">{{ addresses.count }}</div>
+          <div class="profile-stat-lbl">Saved Addresses</div>
+        </a>
+        <a href="{% url 'wishlist' %}" class="profile-stat-box">
+          <div class="profile-stat-num">{{ wishlist_count }}</div>
+          <div class="profile-stat-lbl">Wishlist</div>
+        </a>
+        <a href="{% url 'cart_view' %}" class="profile-stat-box">
+          <div class="profile-stat-num">{{ cart_count }}</div>
+          <div class="profile-stat-lbl">In Cart</div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content Grid -->
+  <main class="profile-grid">
+
+    <!-- Column 1: Personal Profile Edit -->
+    <div class="card-box">
+      <div class="card-box-header">
+        <h2 class="card-box-title">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E5C158" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          Personal Details
+        </h2>
+      </div>
+
+      <form method="POST" action="{% url 'profile' %}" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="action" value="update_profile">
+
+        <div class="form-group">
+          <label class="form-label" for="username">Username (Account Identifier)</label>
+          <input type="text" id="username" class="form-control" value="{{ user.username }}" readonly />
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div class="form-group">
+            <label class="form-label" for="first_name">First Name *</label>
+            <input type="text" id="first_name" name="first_name" class="form-control" maxlength="40" value="{{ user.first_name }}" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="last_name">Last Name</label>
+            <input type="text" id="last_name" name="last_name" class="form-control" maxlength="40" value="{{ user.last_name }}" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="email" style="display: flex; align-items: center; justify-content: space-between;">
+            <span>Email Address</span>
+            <span style="font-size: 0.72rem; color: #E5C158; font-weight: 500; display: inline-flex; align-items: center; gap: 4px;">
+              &#128274; Permanent Credential
+            </span>
+          </label>
+          <input type="email" id="email" class="form-control" value="{{ user.email }}" readonly style="cursor: not-allowed; opacity: 0.75; background: rgba(255,255,255,0.03); border-color: rgba(255,255,255,0.1);" />
+          <div style="font-size: 0.75rem; color: #8591A0; margin-top: 5px;">Your registered email address cannot be changed for account protection.</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="phone_number" style="display: flex; align-items: center; justify-content: space-between;">
+            <span>Phone Number</span>
+            <span style="font-size: 0.72rem; color: #E5C158; font-weight: 500; display: inline-flex; align-items: center; gap: 4px;">
+              &#128274; Permanent Credential
+            </span>
+          </label>
+          <input type="tel" id="phone_number" class="form-control" value="{{ profile.phone_number|default:'' }}" readonly style="cursor: not-allowed; opacity: 0.75; background: rgba(255,255,255,0.03); border-color: rgba(255,255,255,0.1);" placeholder="Not provided" />
+          <div style="font-size: 0.75rem; color: #8591A0; margin-top: 5px;">Your registered phone number cannot be modified.</div>
+        </div>
+
+        <button type="submit" class="btn-hero-primary" style="width: 100%; justify-content: center; margin-top: 1rem; padding: 0.95rem;">
+          <span>Save Changes</span>
+        </button>
+      </form>
+    </div>
+
+    <!-- Column 2: Saved Delivery Addresses -->
+    <div class="card-box" id="addressesSection">
+      <div class="card-box-header">
+        <h2 class="card-box-title">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E5C158" stroke-width="2">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+            <circle cx="12" cy="10" r="3"></circle>
+          </svg>
+          Saved Delivery Addresses
+        </h2>
+        <button type="button" onclick="openAddModal()" class="btn-nav-register" style="padding: 0.5rem 1rem; font-size: 0.8rem; cursor: pointer;">
+          + Add Address
+        </button>
+      </div>
+
+      {% if addresses %}
+        {% for addr in addresses %}
+        <div class="addr-card {% if addr.is_default %}is-default{% endif %}">
+          <div class="addr-card-top">
+            <span class="addr-type-pill">{{ addr.get_address_type_display }}</span>
+            {% if addr.is_default %}
+            <span class="addr-default-badge">&#10003; Default Address</span>
+            {% endif %}
+          </div>
+          <div class="addr-name">{{ addr.full_name }}</div>
+          <div class="addr-text">{{ addr.street_address }}</div>
+          <div class="addr-text">{{ addr.city }}{% if addr.state %}, {{ addr.state }}{% endif %} - {{ addr.postal_code }}</div>
+          <div class="addr-phone">Phone: {{ addr.phone_number }}</div>
+
+          <div class="addr-actions">
+            {% if not addr.is_default %}
+            <form method="POST" action="{% url 'set_default_address' addr.id %}" style="display: inline;">
+              {% csrf_token %}
+              <button type="submit" class="addr-btn addr-btn-default">Set as Default</button>
+            </form>
+            <span style="color: #334155;">&bull;</span>
+            {% endif %}
+
+            <button type="button" class="addr-btn addr-btn-edit" onclick="openEditModal({{ addr.id }}, '{{ addr.full_name|escapejs }}', '{{ addr.phone_number|escapejs }}', '{{ addr.street_address|escapejs }}', '{{ addr.city|escapejs }}', '{{ addr.state|escapejs }}', '{{ addr.postal_code|escapejs }}', '{{ addr.address_type }}', {{ addr.is_default|yesno:'true,false' }})">
+              Edit Address
+            </button>
+            <span style="color: #334155;">&bull;</span>
+
+            <button type="button" class="addr-btn addr-btn-delete" onclick="promptDeleteAddress({{ addr.id }})">Delete</button>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div style="text-align: center; padding: 3rem 1.5rem; background: rgba(6,9,14,0.4); border-radius: 12px; border: 1px dashed rgba(255,255,255,0.12);">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#8591A0" stroke-width="1.5" style="margin-bottom: 0.8rem;">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+            <circle cx="12" cy="10" r="3"></circle>
+          </svg>
+          <h3 style="color: #FFFFFF; font-size: 1.15rem; margin: 0 0 0.4rem;">No Saved Addresses Yet</h3>
+          <p style="color: #8591A0; font-size: 0.88rem; max-width: 320px; margin: 0 auto 1.5rem;">
+            Add a delivery address now so you can breeze through checkout when buying your next timepiece.
+          </p>
+          <button type="button" onclick="openAddModal()" class="btn-hero-primary" style="padding: 0.75rem 1.4rem; font-size: 0.88rem;">
+            + Add Delivery Address
+          </button>
+        </div>
+      {% endif %}
+
+    </div>
+
+  </main>
+
+  <!-- Add Address Modal -->
+  <div id="addAddressModal" class="modal-backdrop">
+    <div class="modal-window">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <h3 style="font-family: var(--font-serif); font-size: 1.6rem; color: #FFFFFF; margin: 0;">Add New Delivery Address</h3>
+        <button type="button" onclick="closeAddModal()" style="background: none; border: none; color: #8591A0; font-size: 1.5rem; cursor: pointer;">&times;</button>
+      </div>
+
+      <form method="POST" action="{% url 'add_address' %}" id="addAddressForm" novalidate>
+        {% csrf_token %}
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div class="form-group">
+            <label class="form-label" for="add_full_name">Full Name *</label>
+            <input type="text" id="add_full_name" name="full_name" class="form-control" maxlength="60" value="{{ user.get_full_name|default:user.username }}" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="add_phone_number">Phone Number *</label>
+            <input type="tel" id="add_phone_number" name="phone_number" class="form-control" maxlength="10" inputmode="numeric" placeholder="10 Digits (e.g. 9876543210)" value="{{ profile.phone_number|default:'' }}" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="add_address_type">Address Type</label>
+          <select id="add_address_type" name="address_type" class="form-control">
+            <option value="home">Home Residence</option>
+            <option value="office">Corporate / Office</option>
+            <option value="other">Other Location</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="add_street_address">Street Address / House No. *</label>
+          <textarea id="add_street_address" name="street_address" class="form-control" rows="3" placeholder="House/Flat No., Building name, Street name, Landmark" required></textarea>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div class="form-group">
+            <label class="form-label" for="add_city">City *</label>
+            <input type="text" id="add_city" name="city" class="form-control" maxlength="40" placeholder="Mumbai, Bangalore..." required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="add_state">State</label>
+            <input type="text" id="add_state" name="state" class="form-control" maxlength="40" placeholder="Maharashtra, Karnataka..." />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="add_postal_code">PIN / Postal Code *</label>
+          <input type="text" id="add_postal_code" name="postal_code" class="form-control" maxlength="6" inputmode="numeric" placeholder="6 Digits (e.g. 400001)" required />
+        </div>
+
+        <div style="margin: 1.25rem 0; display: flex; align-items: center; gap: 0.6rem;">
+          <input type="checkbox" id="add_is_default" name="is_default" style="accent-color: #E5C158; width: 18px; height: 18px;" />
+          <label for="add_is_default" style="color: #CBD5E1; font-size: 0.88rem; cursor: pointer;">
+            Set as my default delivery address
+          </label>
+        </div>
+
+        <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 1.5rem;">
+          <button type="button" onclick="closeAddModal()" class="btn-nav-login" style="padding: 0.75rem 1.4rem;">Cancel</button>
+          <button type="submit" class="btn-hero-primary" style="padding: 0.75rem 1.5rem;">Save Address</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Address Modal -->
+  <div id="editAddressModal" class="modal-backdrop">
+    <div class="modal-window">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <h3 style="font-family: var(--font-serif); font-size: 1.6rem; color: #FFFFFF; margin: 0;">Edit Delivery Address</h3>
+        <button type="button" onclick="closeEditModal()" style="background: none; border: none; color: #8591A0; font-size: 1.5rem; cursor: pointer;">&times;</button>
+      </div>
+
+      <form id="editAddressForm" method="POST" action="" novalidate>
+        {% csrf_token %}
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div class="form-group">
+            <label class="form-label" for="edit_full_name">Full Name *</label>
+            <input type="text" id="edit_full_name" name="full_name" class="form-control" maxlength="60" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="edit_phone_number">Phone Number *</label>
+            <input type="tel" id="edit_phone_number" name="phone_number" class="form-control" maxlength="10" inputmode="numeric" placeholder="10 Digits (e.g. 9876543210)" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="edit_address_type">Address Type</label>
+          <select id="edit_address_type" name="address_type" class="form-control">
+            <option value="home">Home Residence</option>
+            <option value="office">Corporate / Office</option>
+            <option value="other">Other Location</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="edit_street_address">Street Address / House No. *</label>
+          <textarea id="edit_street_address" name="street_address" class="form-control" rows="3" required></textarea>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div class="form-group">
+            <label class="form-label" for="edit_city">City *</label>
+            <input type="text" id="edit_city" name="city" class="form-control" maxlength="40" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="edit_state">State</label>
+            <input type="text" id="edit_state" name="state" class="form-control" maxlength="40" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="edit_postal_code">PIN / Postal Code *</label>
+          <input type="text" id="edit_postal_code" name="postal_code" class="form-control" maxlength="6" inputmode="numeric" placeholder="6 Digits (e.g. 400001)" required />
+        </div>
+
+        <div style="margin: 1.25rem 0; display: flex; align-items: center; gap: 0.6rem;">
+          <input type="checkbox" id="edit_is_default" name="is_default" style="accent-color: #E5C158; width: 18px; height: 18px;" />
+          <label for="edit_is_default" style="color: #CBD5E1; font-size: 0.88rem; cursor: pointer;">
+            Set as default delivery address
+          </label>
+        </div>
+
+        <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 1.5rem;">
+          <button type="button" onclick="closeEditModal()" class="btn-nav-login" style="padding: 0.75rem 1.4rem;">Cancel</button>
+          <button type="submit" class="btn-hero-primary" style="padding: 0.75rem 1.5rem;">Update Address</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    function openAddModal() {
+      document.getElementById('addAddressModal').classList.add('open');
+    }
+    function closeAddModal() {
+      document.getElementById('addAddressModal').classList.remove('open');
+    }
+
+    function openEditModal(id, fullName, phone, street, city, state, postal, type, isDefault) {
+      const form = document.getElementById('editAddressForm');
+      form.action = `/profile/address/${id}/edit/`;
+      document.getElementById('edit_full_name').value = fullName;
+      document.getElementById('edit_phone_number').value = phone;
+      document.getElementById('edit_street_address').value = street;
+      document.getElementById('edit_city').value = city;
+      document.getElementById('edit_state').value = state;
+      document.getElementById('edit_postal_code').value = postal;
+      document.getElementById('edit_address_type').value = type;
+      document.getElementById('edit_is_default').checked = isDefault;
+      document.getElementById('editAddressModal').classList.add('open');
+    }
+    function closeEditModal() {
+      document.getElementById('editAddressModal').classList.remove('open');
+    }
+
+    // Close modal when clicking outside
+    window.addEventListener('click', function(e) {
+      if (e.target.classList.contains('modal-backdrop')) {
+        e.target.classList.remove('open');
+      }
+    });
+    // Back navigation guard: Reload to verify auth and profile state
+    window.addEventListener('pageshow', function(event) {
+      if (event.persisted || (window.performance && window.performance.getEntriesByType && window.performance.getEntriesByType('navigation')[0] && window.performance.getEntriesByType('navigation')[0].type === 'back_forward')) {
+        window.location.reload();
+      }
+    });
+  </script>
+  <script src="{% static 'js/form_validation.js' %}"></script>
+
+  <!-- Custom Confirmation Modal for Delete Address -->
+  <div id="deleteAddressModal" class="modal-backdrop">
+    <div class="modal-window" style="max-width: 440px;">
+      <div style="display: flex; align-items: center; gap: 0.85rem; margin-bottom: 1rem;">
+        <div style="width: 38px; height: 38px; border-radius: 8px; background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.4); display: flex; align-items: center; justify-content: center; color: #F87171;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+        </div>
+        <div>
+          <div style="font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.12em; color: #E5C158; font-weight: 600;">CHRONOVA SECURITY</div>
+          <h4 style="font-family: var(--font-serif); font-size: 1.15rem; color: #FFFFFF; margin: 0;">Delete Delivery Address</h4>
+        </div>
+      </div>
+      <p style="color: #CBD5E1; font-size: 0.92rem; line-height: 1.5; margin-bottom: 1.5rem;">
+        Are you sure you want to permanently remove this delivery address from your profile?
+      </p>
+      <form id="deleteAddressRealForm" method="POST" action="">
+        {% csrf_token %}
+        <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+          <button type="button" onclick="closeDeleteAddressModal()" class="btn-outline" style="padding: 0.5rem 1rem; font-size: 0.85rem; cursor: pointer; border-radius: 8px;">
+            Cancel
+          </button>
+          <button type="submit" style="background: rgba(239,68,68,0.2); border: 1px solid #EF4444; color: #FCA5A5; padding: 0.5rem 1.25rem; border-radius: 8px; font-weight: 600; cursor: pointer;">
+            Delete Address
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    function promptDeleteAddress(addrId) {
+      const form = document.getElementById('deleteAddressRealForm');
+      if (form) form.action = '/profile/address/' + addrId + '/delete/';
+      const modal = document.getElementById('deleteAddressModal');
+      if (modal) modal.classList.add('open');
+    }
+    function closeDeleteAddressModal() {
+      const modal = document.getElementById('deleteAddressModal');
+      if (modal) modal.classList.remove('open');
+    }
+  </script>
+
+</body>
+</html>

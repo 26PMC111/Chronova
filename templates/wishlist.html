@@ -1,0 +1,774 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Wishlist | Chronova Watches</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'css/store.css' %}?v=15" />
+  <style>
+    /* =========================================================================
+       CHRONOVA LUXURY WISHLIST PAGE DESIGN SYSTEM
+       ========================================================================= */
+    .wishlist-container {
+      max-width: 1240px;
+      margin: 3.5rem auto 6rem;
+      padding: 0 2rem;
+    }
+
+    .wishlist-header-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 2.5rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .wishlist-eyebrow {
+      font-size: 0.78rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: #E5C158;
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+    }
+
+    .wishlist-title {
+      font-family: var(--font-serif);
+      font-size: 2.8rem;
+      font-weight: 400;
+      color: #FFFFFF;
+      margin: 0;
+      line-height: 1.15;
+    }
+
+    .wishlist-subtitle {
+      color: #8591A0;
+      font-size: 0.95rem;
+      margin-top: 0.45rem;
+    }
+
+    .wishlist-count-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(229, 193, 88, 0.12);
+      border: 1px solid rgba(229, 193, 88, 0.35);
+      color: #E5C158;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 20px;
+      letter-spacing: 0.05em;
+    }
+
+    /* Wishlist Responsive Card Grid */
+    .wishlist-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 2rem;
+      align-items: stretch;
+    }
+
+    @media (max-width: 768px) {
+      .wishlist-grid {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+      }
+      .wishlist-container {
+        padding: 0 1.25rem;
+        margin: 2rem auto 4rem;
+      }
+      .wishlist-title {
+        font-size: 2.2rem;
+      }
+    }
+
+    /* Wishlist Luxury Card */
+    .wishlist-card {
+      cursor: pointer;
+      background: rgba(13, 17, 24, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      backdrop-filter: blur(12px);
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+                  border-color 0.35s ease,
+                  box-shadow 0.35s ease,
+                  opacity 0.35s ease;
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6);
+      position: relative;
+    }
+
+    .wishlist-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(229, 193, 88, 0.35);
+      box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.85), 0 0 25px rgba(229, 193, 88, 0.12);
+    }
+
+    .wishlist-card.removing {
+      opacity: 0;
+      transform: scale(0.85);
+      pointer-events: none;
+    }
+
+    /* Media & Contained Image */
+    .wishlist-media {
+      position: relative;
+      width: 100%;
+      height: 270px;
+      background: #080C12;
+      overflow: hidden;
+    }
+
+    .wishlist-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .wishlist-card:hover .wishlist-img {
+      transform: scale(1.06);
+    }
+
+    /* Badges Row */
+    .wishlist-badges {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      right: 60px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      z-index: 2;
+    }
+
+    .badge-pill-cat {
+      background: rgba(9, 13, 20, 0.85);
+      border: 1px solid rgba(229, 193, 88, 0.35);
+      color: #E5C158;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      backdrop-filter: blur(8px);
+    }
+
+    .badge-pill-col {
+      background: rgba(9, 13, 20, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #CBD5E1;
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 4px;
+      backdrop-filter: blur(8px);
+    }
+
+    .badge-pill-stock {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      backdrop-filter: blur(8px);
+    }
+
+    .badge-pill-stock.in-stock {
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #6EE7B7;
+    }
+
+    .badge-pill-stock.out-stock {
+      background: rgba(239, 68, 68, 0.25);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #FCA5A5;
+    }
+
+    /* Remove Button (Heart in Top-Right) */
+    .btn-wishlist-remove {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 5;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(9, 13, 20, 0.85);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #EF4444;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    }
+
+    .btn-wishlist-remove:hover {
+      background: rgba(239, 68, 68, 0.25);
+      border-color: #EF4444;
+      transform: scale(1.12);
+      box-shadow: 0 0 20px rgba(239, 68, 68, 0.4);
+    }
+
+    /* Wishlist Card Body */
+    .wishlist-body {
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .wishlist-item-tagline {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #E5C158;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+    }
+
+
+    .wishlist-media-link {
+      display: block;
+      width: 100%;
+      height: 100%;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .wishlist-title-link {
+      color: #FFFFFF;
+      text-decoration: none;
+      transition: color 0.2s ease;
+      display: inline-block;
+    }
+
+    .wishlist-title-link:hover,
+    .wishlist-card:hover .wishlist-title-link {
+      color: #E5C158;
+    }
+
+    .wishlist-item-name {
+      font-family: var(--font-serif);
+      font-size: 1.45rem;
+      font-weight: 600;
+      color: #FFFFFF;
+      line-height: 1.25;
+      margin: 0 0 0.65rem 0;
+    }
+
+    /* Specs Row */
+    .wishlist-specs-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 1.1rem;
+    }
+
+    .wishlist-spec-pill {
+      font-size: 0.72rem;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #94A3B8;
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+
+    /* Price Section */
+    .wishlist-price-row {
+      margin-top: auto;
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .price-main {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #E5C158;
+      font-family: var(--font-sans);
+    }
+
+    .price-struck {
+      font-size: 0.95rem;
+      color: #64748B;
+      text-decoration: line-through;
+    }
+
+    /* Card Footer Actions */
+    .wishlist-footer-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn-wishlist-cart {
+      flex: 1;
+      background: linear-gradient(135deg, #E5C158, #C49B2C);
+      color: #07090E;
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+
+    .btn-wishlist-cart:hover:not(:disabled) {
+      background: linear-gradient(135deg, #F3D270, #D4A936);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(229, 193, 88, 0.35);
+    }
+
+    .btn-wishlist-cart:disabled,
+    .btn-wishlist-cart.disabled {
+      background: rgba(255, 255, 255, 0.06);
+      color: #64748B;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .btn-wishlist-details {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #CBD5E1;
+      font-size: 0.88rem;
+      font-weight: 500;
+      padding: 10px 14px;
+      border-radius: 8px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+
+    .btn-wishlist-details:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(229, 193, 88, 0.4);
+      color: #FFFFFF;
+      transform: translateY(-2px);
+    }
+
+    /* Empty Wishlist State */
+    .wishlist-empty-card {
+      text-align: center;
+      padding: 5rem 2rem;
+      background: rgba(13, 17, 24, 0.65);
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      max-width: 600px;
+      margin: 2rem auto;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    .empty-heart-icon-box {
+      width: 80px;
+      height: 80px;
+      margin: 0 auto 1.5rem;
+      border-radius: 50%;
+      background: rgba(229, 193, 88, 0.08);
+      border: 1px solid rgba(229, 193, 88, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #E5C158;
+    }
+
+    /* Global Wishlist Toast */
+    .wishlist-toast {
+      position: fixed;
+      top: 24px;
+      right: 24px;
+      z-index: 9999999;
+      background: rgba(15, 21, 32, 0.96);
+      border: 1px solid rgba(229, 193, 88, 0.4);
+      color: #FFFFFF;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7), 0 0 20px rgba(229, 193, 88, 0.15);
+      backdrop-filter: blur(12px);
+      transform: translateY(-20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .wishlist-toast.show {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+  </style>
+</head>
+<body class="store-body">
+  {% include 'includes/flash_messages.html' %}
+
+
+  <!-- Header Navigation -->
+  <header class="store-header">
+    <div class="nav-container">
+      <a href="{% url 'home' %}" class="nav-brand">
+        <div class="brand-icon-c"></div>
+        <span class="brand-text">CHRONOVA</span>
+      </a>
+      <div class="nav-actions">
+        <a href="{% url 'home' %}#catalog" class="btn-nav-login">&larr; Back to Shop</a>
+        <a href="{% url 'cart_view' %}" class="nav-icon-link" aria-label="Acquisition Cart" style="position: relative;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+        </a>
+        <a href="{% url 'profile' %}" class="user-logged-pill" title="My Profile & Saved Addresses" style="text-decoration: none; cursor: pointer;">
+          <span class="user-avatar-circle">{{ user.first_name|default:user.username|slice:":1"|upper }}</span>
+          <span>{{ user.first_name|default:user.username }}</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wishlist-container">
+
+    <!-- Header Section -->
+    <div class="wishlist-header-row">
+      <div>
+        <div class="wishlist-eyebrow">Private Curation</div>
+        <h1 class="wishlist-title">My Wishlist</h1>
+        <p class="wishlist-subtitle">Your reserved timepiece portfolio. Ready for acquisition or concierge review.</p>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <span class="wishlist-count-badge" id="wishlistHeaderCountBadge">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="#E5C158" stroke="currentColor" stroke-width="2">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+          <span id="wishlistCountText">{{ wishlist_items|length }} Item{{ wishlist_items|length|pluralize }}</span>
+        </span>
+      </div>
+    </div>
+
+    <!-- Wishlist Cards Grid -->
+    {% if wishlist_items %}
+    <div class="wishlist-grid" id="wishlistGrid">
+      {% for item in wishlist_items %}
+      <article class="wishlist-card" id="wishlistCard_{{ item.product.id }}" data-watch-id="{{ item.product.id }}" data-detail-url="{% url 'watch_detail' item.product.id %}">
+
+        <!-- Contained Media Container -->
+        <div class="wishlist-media">
+          <a href="{% url 'watch_detail' item.product.id %}" class="wishlist-media-link" aria-label="View {{ item.product.name }} details">
+            <img src="{{ item.product.get_image_url }}" alt="{{ item.product.name }}" class="wishlist-img" loading="lazy" />
+          </a>
+
+          <!-- Badges Overlay -->
+          <div class="wishlist-badges">
+            <span class="badge-pill-cat">{{ item.product.category.name|default:"Luxury Timepiece" }}</span>
+            {% if item.product.collection %}
+            <span class="badge-pill-col">{{ item.product.collection.name }}</span>
+            {% endif %}
+
+            {% if item.product.is_out_of_stock %}
+            <span class="badge-pill-stock out-stock">Out of Stock</span>
+            {% else %}
+            <span class="badge-pill-stock in-stock">In Stock</span>
+            {% endif %}
+          </div>
+
+          <!-- Instant Remove from Wishlist Button -->
+          <button type="button"
+                  class="btn-wishlist-remove"
+                  data-watch-id="{{ item.product.id }}"
+                  data-watch-name="{{ item.product.name }}"
+                  title="Remove from Wishlist"
+                  onclick="removeWishlistCard({{ item.product.id }}, '{{ item.product.name|escapejs }}', event)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="#EF4444" stroke="#EF4444" stroke-width="2">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Card Content Body -->
+        <div class="wishlist-body">
+          <div class="wishlist-item-tagline">{{ item.product.tagline|default:"Signature Watch Collection" }}</div>
+          <h2 class="wishlist-item-name"><a href="{% url 'watch_detail' item.product.id %}" class="wishlist-title-link">{{ item.product.name }}</a></h2>
+
+          <!-- Specs Micro Tags -->
+          <div class="wishlist-specs-row">
+            {% if item.product.movement %}
+            <span class="wishlist-spec-pill">{{ item.product.movement }}</span>
+            {% endif %}
+            {% if item.product.case_material %}
+            <span class="wishlist-spec-pill">{{ item.product.case_material }}</span>
+            {% endif %}
+            {% if item.product.water_resistance %}
+            <span class="wishlist-spec-pill">{{ item.product.water_resistance }}</span>
+            {% endif %}
+          </div>
+
+          <!-- Price Row -->
+          <div class="wishlist-price-row">
+            <span class="price-main">Rs {{ item.product.price|floatformat:2 }}</span>
+            {% if item.product.discount_price and item.product.discount_price > item.product.price %}
+            <span class="price-struck">Rs {{ item.product.discount_price|floatformat:2 }}</span>
+            {% endif %}
+          </div>
+
+          <!-- Footer Actions -->
+          <div class="wishlist-footer-actions">
+            {% if item.product.is_out_of_stock %}
+            <button type="button" class="btn-wishlist-cart disabled" disabled>
+              Out of Stock
+            </button>
+            {% else %}
+            <button type="button"
+                    class="btn-wishlist-cart"
+                    id="btnAddToCart_{{ item.product.id }}"
+                    onclick="addWishlistWatchToCart({{ item.product.id }}, '{{ item.product.name|escapejs }}', this, event)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <path d="M16 10a4 4 0 0 1-8 0"></path>
+              </svg>
+              <span>Add to Cart</span>
+            </button>
+            {% endif %}
+
+            <a href="{% url 'watch_detail' item.product.id %}" class="btn-wishlist-details">
+              View Details
+            </a>
+          </div>
+        </div>
+
+      </article>
+      {% endfor %}
+    </div>
+
+    <!-- Empty State (Hidden when items exist) -->
+    <div id="wishlistEmptyState" class="wishlist-empty-card" style="display: none;">
+      <div class="empty-heart-icon-box">
+        <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#E5C158" stroke-width="1.7">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+        </svg>
+      </div>
+      <h3 style="font-family: var(--font-serif); font-size: 2.2rem; color: #FFFFFF; margin: 0 0 0.5rem 0; font-weight: 400;">Your Wishlist is Empty</h3>
+      <p style="color: #8591A0; margin-bottom: 2rem; font-size: 0.95rem; line-height: 1.6;">
+        Explore our curated horological collections and click the heart icon on any timepiece to save it to your private portfolio.
+      </p>
+      <a href="{% url 'home' %}#catalog" class="btn-hero-primary" style="display: inline-flex; text-decoration: none;">
+        Explore Collections &rarr;
+      </a>
+    </div>
+
+    {% else %}
+    <!-- Initial Empty State -->
+    <div class="wishlist-empty-card">
+      <div class="empty-heart-icon-box">
+        <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#E5C158" stroke-width="1.7">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+        </svg>
+      </div>
+      <h3 style="font-family: var(--font-serif); font-size: 2.2rem; color: #FFFFFF; margin: 0 0 0.5rem 0; font-weight: 400;">Your Wishlist is Empty</h3>
+      <p style="color: #8591A0; margin-bottom: 2rem; font-size: 0.95rem; line-height: 1.6;">
+        Explore our curated horological collections and click the heart icon on any timepiece to save it to your private portfolio.
+      </p>
+      <a href="{% url 'home' %}#catalog" class="btn-hero-primary" style="display: inline-flex; text-decoration: none;">
+        Explore Collections &rarr;
+      </a>
+    </div>
+    {% endif %}
+
+  </main>
+
+  <!-- Floating Toast Notification -->
+  <div id="wishlistToast" class="wishlist-toast">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E5C158" stroke-width="2">
+      <circle cx="12" cy="12" r="10"></circle>
+      <line x1="12" y1="8" x2="12" y2="12"></line>
+      <line x1="12" y1="16" x2="12.01" y2="16"></line>
+    </svg>
+    <span id="wishlistToastText">Item removed from wishlist</span>
+  </div>
+
+  <script>
+    function getCsrfToken() {
+      const cookieValue = document.cookie
+        .split('; ')
+        .find(row => row.startsWith('csrftoken='))
+        ?.split('=')[1];
+      return cookieValue || '';
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('wishlistToast');
+      const text = document.getElementById('wishlistToastText');
+      if (!toast || !text) return;
+      text.textContent = msg;
+      toast.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3500);
+    }
+
+    // Remove from Wishlist with Smooth Card Collapse
+    async function removeWishlistCard(watchId, watchName, event) {
+      if (event) {
+        event.stopPropagation();
+        event.preventDefault();
+      }
+      const card = document.getElementById(`wishlistCard_${watchId}`);
+      if (card) {
+        card.classList.add('removing');
+      }
+
+      try {
+        const res = await fetch(`/api/wishlist/toggle/${watchId}/`, {
+          method: 'POST',
+          headers: {
+            'X-CSRFToken': getCsrfToken(),
+            'X-Requested-With': 'XMLHttpRequest'
+          }
+        });
+
+        const data = await res.json();
+        if (data.success) {
+          showToast(`"${watchName}" removed from your wishlist.`);
+
+          // Remove element after transition
+          setTimeout(() => {
+            if (card) card.remove();
+
+            // Update remaining counter
+            const grid = document.getElementById('wishlistGrid');
+            const remaining = grid ? grid.querySelectorAll('.wishlist-card').length : 0;
+            const counterText = document.getElementById('wishlistCountText');
+            if (counterText) {
+              counterText.textContent = `${remaining} Item${remaining === 1 ? '' : 's'}`;
+            }
+
+            // Show empty state if all removed
+            if (remaining === 0) {
+              if (grid) grid.style.display = 'none';
+              const emptyState = document.getElementById('wishlistEmptyState');
+              if (emptyState) emptyState.style.display = 'block';
+            }
+          }, 350);
+        } else {
+          if (card) card.classList.remove('removing');
+          showToast(data.message || 'Unable to remove timepiece.');
+        }
+      } catch (err) {
+        if (card) card.classList.remove('removing');
+        showToast('Connection error. Please try again.');
+      }
+    }
+
+    // Quick Add to Cart from Wishlist
+    async function addWishlistWatchToCart(watchId, watchName, btn, event) {
+      if (event) {
+        event.stopPropagation();
+        event.preventDefault();
+      }
+      const originalHTML = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span>Adding...</span>';
+
+      try {
+        const res = await fetch(`/api/cart/add/${watchId}/`, {
+          method: 'POST',
+          headers: {
+            'X-CSRFToken': getCsrfToken(),
+            'X-Requested-With': 'XMLHttpRequest',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ quantity: 1 })
+        });
+
+        const data = await res.json();
+        if (data.success) {
+          btn.style.background = 'linear-gradient(135deg, #10B981, #059669)';
+          btn.style.color = '#FFFFFF';
+          btn.innerHTML = `
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span>Added ✓</span>
+          `;
+          showToast(`"${watchName}" added to your cart.`);
+
+          setTimeout(() => {
+            btn.style.background = '';
+            btn.style.color = '';
+            btn.innerHTML = originalHTML;
+            btn.disabled = false;
+          }, 2000);
+        } else {
+          btn.innerHTML = originalHTML;
+          btn.disabled = false;
+          showToast(data.message || 'Unable to add timepiece to cart.');
+        }
+      } catch (err) {
+        btn.innerHTML = originalHTML;
+        btn.disabled = false;
+        showToast('Connection error. Please try again.');
+      }
+    }
+
+    // Navigate to watch details page when clicking anywhere on the watch card
+    document.addEventListener('DOMContentLoaded', () => {
+      const grid = document.getElementById('wishlistGrid');
+      if (grid) {
+        grid.addEventListener('click', (e) => {
+          // If clicked a button, svg or interactive element, ignore
+          if (e.target.closest('button') || e.target.closest('a')) {
+            return;
+          }
+          const card = e.target.closest('.wishlist-card');
+          if (card) {
+            const detailUrl = card.getAttribute('data-detail-url');
+            if (detailUrl) {
+              window.location.href = detailUrl;
+            }
+          }
+        });
+      }
+    });
+  </script>
+
+
+  <script src="{% static 'js/form_validation.js' %}"></script>
+</body>
+</html>

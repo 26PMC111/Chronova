@@ -1,0 +1,153 @@
+{% if messages %}
+<!-- Chronova Universal Floating Flash Messages (Text-Width Hugging, Fixed Top, Auto 5s Dismiss) -->
+<style>
+  .chronova-user-flash-container {
+    position: fixed;
+    top: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9999999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    width: auto;
+    max-width: 90vw;
+    pointer-events: none;
+  }
+
+  .chronova-user-flash-msg {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 0.6rem 1.4rem;
+    border-radius: 9999px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    line-height: 1.35;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7), 0 0 15px rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    pointer-events: auto;
+    cursor: pointer;
+    transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    animation: chronovaFlashDrop 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  @keyframes chronovaFlashDrop {
+    from {
+      opacity: 0;
+      transform: translateY(-20px) scale(0.95);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  .chronova-user-flash-msg.success {
+    background: rgba(6, 25, 18, 0.95);
+    border: 1px solid rgba(16, 185, 129, 0.55);
+    color: #6EE7B7;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6), 0 0 15px rgba(16, 185, 129, 0.25);
+  }
+
+  .chronova-user-flash-msg.error {
+    background: rgba(30, 10, 10, 0.95);
+    border: 1px solid rgba(239, 68, 68, 0.6);
+    color: #FCA5A5;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6), 0 0 15px rgba(239, 68, 68, 0.25);
+  }
+
+  .chronova-user-flash-msg.warning {
+    background: rgba(30, 24, 8, 0.95);
+    border: 1px solid rgba(229, 193, 88, 0.6);
+    color: #FDE68A;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6), 0 0 15px rgba(229, 193, 88, 0.25);
+  }
+
+  .chronova-user-flash-msg.info {
+    background: rgba(10, 18, 30, 0.95);
+    border: 1px solid rgba(59, 130, 246, 0.55);
+    color: #93C5FD;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6), 0 0 15px rgba(59, 130, 246, 0.25);
+  }
+
+  .chronova-flash-icon {
+    font-size: 0.95rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+
+  .chronova-flash-text {
+    font-family: inherit;
+    white-space: normal;
+  }
+
+  .chronova-flash-close {
+    background: transparent;
+    border: none;
+    color: inherit;
+    font-size: 1.2rem;
+    line-height: 1;
+    padding: 0 0 0 0.35rem;
+    cursor: pointer;
+    opacity: 0.7;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  .chronova-flash-close:hover {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+</style>
+
+<div id="chronovaGlobalFlashContainer" class="chronova-user-flash-container">
+  {% for message in messages %}
+  <div class="chronova-user-flash-msg {% if message.tags == 'error' %}error{% elif message.tags == 'success' %}success{% elif message.tags == 'warning' %}warning{% else %}info{% endif %}"
+       role="status"
+       aria-live="polite"
+       onclick="dismissChronovaFlash(this)">
+    <span class="chronova-flash-icon">
+      {% if message.tags == 'error' %}&#9888;{% elif message.tags == 'success' %}&#10003;{% elif message.tags == 'warning' %}&#9888;{% else %}&#8505;{% endif %}
+    </span>
+    <span class="chronova-flash-text">{{ message }}</span>
+    <button type="button" class="chronova-flash-close" onclick="event.stopPropagation(); dismissChronovaFlash(this.parentElement)" title="Dismiss message">&times;</button>
+  </div>
+  {% endfor %}
+</div>
+
+<script>
+  function dismissChronovaFlash(el) {
+    if (!el) return;
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(-15px) scale(0.95)';
+    setTimeout(function() {
+      if (el && el.parentNode) {
+        el.remove();
+        const container = document.getElementById('chronovaGlobalFlashContainer');
+        if (container && container.children.length === 0) {
+          container.remove();
+        }
+      }
+    }, 400);
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    const msgs = document.querySelectorAll('.chronova-user-flash-msg');
+    msgs.forEach(function(msg) {
+      setTimeout(function() {
+        dismissChronovaFlash(msg);
+      }, 5000);
+    });
+  });
+</script>
+{% endif %}

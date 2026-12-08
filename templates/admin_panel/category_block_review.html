@@ -1,0 +1,137 @@
+{% extends "admin_panel/base_admin.html" %}
+{% load static %}
+
+{% block content %}
+<div style="max-width: 950px; margin: 0 auto; display: flex; flex-direction: column; gap: 2rem;">
+
+  <!-- Header Warning Banner -->
+  <div class="admin-card" style="border: 1px solid rgba(245, 158, 11, 0.4); background: linear-gradient(135deg, rgba(13, 17, 24, 0.95), rgba(245, 158, 11, 0.08));">
+    <div style="display: flex; gap: 1rem; align-items: flex-start;">
+      <div style="color: #FBBF24; background: rgba(245, 158, 11, 0.15); padding: 10px; border-radius: 10px;">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+          <line x1="12" y1="9" x2="12" y2="13"></line>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+      </div>
+      <div>
+        <h2 style="font-family: var(--font-serif); font-size: 1.45rem; color: #FFFFFF; margin-bottom: 0.35rem;">
+          Action Required: Block Category &ldquo;{{ category.name }}&rdquo;
+        </h2>
+        <div style="font-size: 0.88rem; color: #CBD5E1; line-height: 1.5;">
+          There are currently <strong style="color: var(--admin-gold);">{{ watches.count }} timepiece(s)</strong> assigned to this category.
+          Please select how you wish to handle these watches when the category is blocked:
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Resolution Form Card -->
+  <form method="post" action="{% url 'admin_category_block_review' category.id %}" class="admin-card" style="display: flex; flex-direction: column; gap: 1.75rem;">
+    {% csrf_token %}
+
+    <h3 style="font-family: var(--font-serif); font-size: 1.15rem; color: var(--admin-gold);">
+      Choose Watch Handling Strategy
+    </h3>
+
+    <div style="display: flex; flex-direction: column; gap: 1rem;">
+
+      <!-- Option 1: Reassign to another category -->
+      {% if other_categories %}
+      <label style="display: flex; gap: 1rem; align-items: flex-start; background: rgba(6,9,14,0.5); padding: 1.25rem; border-radius: 10px; border: 1px solid var(--admin-border-subtle); cursor: pointer;">
+        <input type="radio" name="block_action" value="reassign" checked style="accent-color: var(--admin-gold); width: 20px; height: 20px; margin-top: 2px;" />
+        <div style="flex: 1;">
+          <strong style="color: #FFFFFF; font-size: 0.95rem;">Reassign all watches to another active category</strong>
+          <div style="font-size: 0.8rem; color: var(--admin-text-muted); margin: 0.25rem 0 0.75rem;">
+            Watches remain active in the store but are moved to the selected category below:
+          </div>
+          <select name="reassign_category_id" style="background: rgba(13, 17, 24, 0.9); border: 1px solid var(--admin-border); border-radius: 6px; padding: 0.6rem 1rem; color: #FFFFFF; font-size: 0.88rem; min-width: 260px;">
+            {% for oc in other_categories %}
+            <option value="{{ oc.id }}">{{ oc.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </label>
+      {% endif %}
+
+      <!-- Option 2: Block all associated watches -->
+      <label style="display: flex; gap: 1rem; align-items: flex-start; background: rgba(6,9,14,0.5); padding: 1.25rem; border-radius: 10px; border: 1px solid var(--admin-border-subtle); cursor: pointer;">
+        <input type="radio" name="block_action" value="block_watches" {% if not other_categories %}checked{% endif %} style="accent-color: var(--admin-gold); width: 20px; height: 20px; margin-top: 2px;" />
+        <div style="flex: 1;">
+          <strong style="color: #FFFFFF; font-size: 0.95rem;">Block all {{ watches.count }} watch(es) also</strong>
+          <div style="font-size: 0.8rem; color: var(--admin-text-muted); margin-top: 0.25rem;">
+            Marks all these watches as unavailable so they are hidden from the customer store catalog along with this category.
+          </div>
+        </div>
+      </label>
+
+      <!-- Option 3: Reassign AND block -->
+      {% if other_categories %}
+      <label style="display: flex; gap: 1rem; align-items: flex-start; background: rgba(6,9,14,0.5); padding: 1.25rem; border-radius: 10px; border: 1px solid var(--admin-border-subtle); cursor: pointer;">
+        <input type="radio" name="block_action" value="reassign_and_block" style="accent-color: var(--admin-gold); width: 20px; height: 20px; margin-top: 2px;" />
+        <div style="flex: 1;">
+          <strong style="color: #FFFFFF; font-size: 0.95rem;">Reassign to another category AND block all watches</strong>
+          <div style="font-size: 0.8rem; color: var(--admin-text-muted); margin-top: 0.25rem;">
+            Updates their category reference to the chosen category above, and hides the watches from the store.
+          </div>
+        </div>
+      </label>
+      {% endif %}
+
+    </div>
+
+    <!-- Watches Affected Table -->
+    <div>
+      <div style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--admin-text-muted); font-weight: 600; margin-bottom: 0.75rem;">
+        Timepieces in this category ({{ watches.count }})
+      </div>
+      <div style="border: 1px solid var(--admin-border-subtle); border-radius: 8px; overflow: hidden;">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Timepiece</th>
+              <th>Reference Number</th>
+              <th>Retail Price</th>
+              <th>Current Store Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for w in watches %}
+            <tr>
+              <td>
+                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                  <img src="{{ w.get_image_url }}" alt="{{ w.name }}" style="width: 40px; height: 40px; border-radius: 6px; object-fit: cover; border: 1px solid var(--admin-border);" />
+                  <div style="font-weight: 600; color: #FFFFFF; font-size: 0.9rem;">{{ w.name }}</div>
+                </div>
+              </td>
+              <td style="font-family: monospace; font-size: 0.8rem; color: var(--admin-text-muted);">
+                {{ w.model_number|default:"CRN" }}
+              </td>
+              <td style="font-weight: 600; color: #FFFFFF;">
+                Rs {{ w.price|floatformat:0 }}
+              </td>
+              <td>
+                {% if w.is_available %}
+                <span style="color: #34D399; font-size: 0.75rem; font-weight: 600;">Available in Store</span>
+                {% else %}
+                <span style="color: #F87171; font-size: 0.75rem; font-weight: 600;">Blocked / Unavailable</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Form Submit -->
+    <div style="display: flex; justify-content: flex-end; gap: 1rem; padding-top: 1rem; border-top: 1px solid var(--admin-border-subtle);">
+      <a href="{% url 'admin_categories' %}" class="admin-btn admin-btn-outline">Cancel</a>
+      <button type="submit" class="admin-btn admin-btn-danger" style="padding: 0.75rem 2rem; font-size: 0.9rem;">
+        Confirm &amp; Block Category
+      </button>
+    </div>
+
+  </form>
+</div>
+{% endblock %}

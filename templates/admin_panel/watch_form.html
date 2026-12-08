@@ -1,0 +1,468 @@
+{% extends "admin_panel/base_admin.html" %}
+{% load static %}
+
+{% block content %}
+<div style="max-width: 950px; margin: 0 auto;">
+
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+    <div>
+      <h2 style="font-family: var(--font-serif); font-size: 1.5rem; color: #FFFFFF;">
+        {% if is_edit %}Edit Timepiece: {{ product.name }}{% else %}Add New Luxury Timepiece{% endif %}
+      </h2>
+      <div style="font-size: 0.8rem; color: var(--admin-text-muted);">
+        Provide specifications, horological details, and inventory parameters
+      </div>
+    </div>
+    <a href="{% url 'admin_watches' %}" class="admin-btn admin-btn-outline">&larr; Back to Catalog</a>
+  </div>
+
+  <form method="post" enctype="multipart/form-data" class="admin-card" novalidate style="display: flex; flex-direction: column; gap: 2rem;">
+    {% csrf_token %}
+
+    <!-- 1. Identification & Nomenclature -->
+    <div>
+      <h3 style="font-family: var(--font-serif); font-size: 1.1rem; color: var(--admin-gold); margin-bottom: 1.25rem; border-bottom: 1px solid var(--admin-border-subtle); padding-bottom: 0.5rem;">
+        1. Identification &amp; Collection
+      </h3>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem;">
+        <div>
+          <label style="display: block; font-size: 0.8rem; font-weight: 600; color: #CBD5E1; margin-bottom: 0.4rem;">Watch Name *</label>
+          <input type="text" name="name" maxlength="40" value="{{ product.name|default:'' }}" required style="width: 100%; background: rgba(6,9,14,0.6); border: 1px solid var(--admin-border-subtle); border-radius: 8px; padding: 0.65rem 0.9rem; color: #FFFFFF; font-size: 0.9rem;" placeholder="e.g. Chronova Royal Skeleton Tourbillon" />
+        </div>
+        <div>
+          <label style="display: block; font-size: 0.8rem; font-weight: 600; color: #CBD5E1; margin-bottom: 0.4rem;">Model Reference Number *</label>
+          <input type="text" id="modelNumberInput" name="model_number" maxlength="20" value="{{ product.model_number|default:'' }}" required placeholder="e.g. CRN-SKL-9800" oninput="this.value = this.value.toUpperCase();" style="width: 100%; background: rgba(6,9,14,0.6); border: 1px solid var(--admin-border-subtle); border-radius: 8px; padding: 0.65rem 0.9rem; color: #FFFFFF; font-size: 0.9rem;" />
+          <small style="display: block; font-size: 0.72rem; color: var(--admin-text-muted); margin-top: 0.25rem;">Format: CRN-XXX-YYY (e.g. CRN-SKL-9800)</small>
+        </div>
+        <div>
+          <label style="display: block; font-size: 0.8rem; font-weight: 600; color: #CBD5E1; margin-bottom: 0.4rem;">Category</label>
+          <select name="category_id" style="width: 100%; background: rgba(6,9,14,0.8); border: 1px solid var(--admin-border-subtle); border-radius: 8px; padding: 0.65rem 0.9rem; color: #CBD5E1; font-size: 0.9rem;">
+            <option value="">None / Unassigned</option>
+            {% for cat in categories %}
+            <option value="{{ cat.id }}" {% if product.category_id == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label style="display: block; font-size: 0.8rem; font-weight: 600; color: #CBD5E1; margin-bottom: 0.4rem;">Collection / Line</label>
+          <select name="collection_id" style="width: 100%; background: rgba(6,9,14,0.8); border: 1px solid var(--admin-border-subtle); border-radius: 8px; padding: 0.65rem 0.9rem; color: #CBD5E1; font-size: 0.9rem;">
+            <option value="">None / Unassigned</option>
+            {% for col in collections %}
+            <option value="{{ col.id }}" {% if product.collection_id == col.id %}selected{% endif %}>{{ col.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div style="grid-column: span 2;">
+          <label style="display: block; font-size: 0.8rem; font-weight: 600; color: #CBD5E1; margin-bottom: 0.4rem;">Tagline / Subheading</label>
+          <input type="text" name="tagline" value="{{ product.tagline|default:'' }}" style="width: 100%; background: rgba(6,9,14,0.6); border: 1px solid var(--admin-border-subtle); border-radius: 8px; padding: 0.65rem 0.9rem; color: #FFFFFF; font-size: 0.9rem;" placeholder="e.g. Masterpiece of Horological Artistry" />
+        </div>
+        <div style="grid-column: span 2;">
+          <label style="display: block; font-size: 0.8rem; font-weight: 600; color: #CBD5E1; margin-bottom: 0.4rem;">Detailed Description</label>
+          <textarea name="description" rows="4" required style="width: 100%; background: rgba(6,9,14,0.6); border: 1px solid var(--admin-border-subtle); border-radius: 8px; padding: 0.75rem 0.9rem; color: #FFFFFF; font-size: 0.9rem; font-family: inherit;">{{ product.description|default:'' }}</textarea>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- 2. Badges & Marketing Tags -->
+    <div>
+      <h3 style="font-family: var(--font-serif); font-size: 1.1rem; color: var(--admin-gold); margin-bottom: 1.25rem; border-bottom: 1px solid var(--admin-border-subtle); padding-bottom: 0.5rem; display: flex; align-items: center; justify-content: space-between;">
+        <span>2. Badges &amp; Marketing Tags</span>
+        <span style="font-size: 0.78rem; font-family: var(--font-sans); color: #8591A0; text-transform: none; font-weight: 400;">Highlight special certifications &amp; edition tags</span>
+      </h3>
+      <div style="background: rgba(6, 9, 14, 0.5); border: 1px solid var(--admin-border-subtle); border-radius: 10px; padding: 1.25rem;">
+        <p style="color: #94A3B8; font-size: 0.82rem; margin: 0 0 1rem 0;">
+          Select tags to display on this watch's product cards and details page (e.g., <strong>Limited Edition</strong>, <strong>COSC Certified</strong>, <strong>Best Seller</strong>):
+        </p>
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 1.25rem;">
+          {% for tag in all_tags %}
+          <label style="display: inline-flex; align-items: center; gap: 8px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--admin-border-subtle); padding: 8px 14px; border-radius: 8px; cursor: pointer; transition: all 0.2s ease; user-select: none;">
+            <input type="checkbox" name="tag_ids" value="{{ tag.id }}" {% if tag.id in product_tag_ids %}checked{% endif %} style="accent-color: var(--admin-gold); width: 16px; height: 16px; cursor: pointer;" />
+            <span style="color: #CBD5E1; font-size: 0.88rem; font-weight: 500;">{{ tag.name }}</span>
+          </label>
+          {% empty %}
+          <span style="color: #64748B; font-size: 0.85rem;">No existing tags found in system.</span>
+          {% endfor %}
+        </div>
+
+        <div style="border-top: 1px dashed rgba(255, 255, 255, 0.08); padding-top: 1rem; display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
+          <label style="font-size: 0.8rem; font-weight: 600; color: #CBD5E1;">+ Create &amp; Attach New Tag:</label>
+          <input type="text" name="new_tag_name" placeholder="e.g. Special Edition, Swiss Made (comma separated)" style="flex: 1; min-width: 260px; background: rgba(6,9,14,0.8); border: 1px solid var(--admin-border-subtle); border-radius: 6px; padding: 0.5rem 0.8rem; color: #FFFFFF; font-size: 0.85rem;" />
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Pricing & Stock -->
+    <div>
+      <h3 style="font-family: var(--font-serif); font-size: 1.1rem; color: var(--admin-gold); margin-bottom: 1.25rem; border-bottom: 1px solid var(--admin-border-subtle); padding-bottom: 0.5rem;">
+        3. Pricing &amp; Inventory
+      </h3>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.25rem;">
+        <div>
+          <label style="display: block; font-size: 0.8rem; font-weight: 600; color: #CBD5E1; margin-bottom: 0.4rem;">Base Retail Price (Rs) *</label>
+          <input type="number" step="0.01" min="50000" max="99999999.99" name="price" id="watchBasePriceInput" value="{% if is_edit %}{{ product.price }}{% elif product.price and product.price >= 50000 %}{{ product.price }}{% endif %}" placeholder="Min. ₹50,000" required style="width: 100%; background: rgba(6,9,14,0.6); border: 1px solid var(--admin-border-subtle); border-radius: 8px; padding: 0.65rem 0.9rem; color: #FFFFFF; font-size: 0.9rem;" />
+          <div style="font-size: 0.72rem; color: var(--admin-text-muted); margin-top: 0.35rem;">Minimum base retail price is ₹50,000.00</div>
+        </div>
+        <div>
+          <label style="display: block; font-size: 0.8rem; font-weight: 600; color: #CBD5E1; margin-bottom: 0.4rem;">Discount Price (Rs, Optional)</label>
+          <input type="number" step="0.01" min="0.01" max="99999999.99" name="discount_price" id="watchDiscountPriceInput" value="{{ product.discount_price|default:'' }}" placeholder="Must be less than base price" style="width: 100%; background: rgba(6,9,14,0.6); border: 1px solid var(--admin-border-subtle); border-radius: 8px; padding: 0.65rem 0.9rem; color: #FFFFFF; font-size: 0.9rem;" />
+          <div style="font-size: 0.72rem; color: var(--admin-text-muted); margin-top: 0.35rem;">Optional. Must be less than base retail price.</div>
+        </div>
+        <div>
+          <label style="display: block; font-size: 0.8rem; font-weight: 600; color: #CBD5E1; margin-bottom: 0.4rem;">
+            Total Available Stock Units
+            {% if is_edit and product.variants.exists %}
+            <span style="color: var(--admin-gold); font-size: 0.75rem; font-weight: normal; margin-left: 0.4rem;">
+              (Sum of {{ product.variants.count }} variant{{ product.variants.count|pluralize }})
+            </span>
+            {% else %}
+            <span style="color: var(--admin-text-muted); font-size: 0.75rem; font-weight: normal; margin-left: 0.4rem;">
+              (Default: 0 before adding variants)
+            </span>
+            {% endif %}
+          </label>
+          <input type="number"
+                 name="stock"
+                 value="{{ product.stock|default:0 }}"
+                 min="0"
+                 max="1000000"
+                 {% if is_edit and product.variants.exists %}readonly style="width: 100%; background: rgba(6,9,14,0.4); border: 1px solid var(--admin-border-subtle); border-radius: 8px; padding: 0.65rem 0.9rem; color: var(--admin-gold); font-size: 0.9rem; cursor: not-allowed;" title="Total stock is automatically calculated from variants"{% else %}style="width: 100%; background: rgba(6,9,14,0.6); border: 1px solid var(--admin-border-subtle); border-radius: 8px; padding: 0.65rem 0.9rem; color: #FFFFFF; font-size: 0.9rem;"{% endif %} />
+        </div>
+      </div>
+      <div style="display: flex; gap: 2rem; margin-top: 1.25rem;">
+        <label style="display: flex; align-items: center; gap: 0.6rem; cursor: pointer; font-size: 0.9rem; color: #FFFFFF;">
+          <input type="checkbox" name="is_available" {% if not is_edit or product.is_available %}checked{% endif %} style="accent-color: var(--admin-gold); width: 18px; height: 18px;" />
+          Available for purchase in catalog
+        </label>
+        <label style="display: flex; align-items: center; gap: 0.6rem; cursor: pointer; font-size: 0.9rem; color: #FFFFFF;">
+          <input type="checkbox" name="is_featured" {% if product.is_featured %}checked{% endif %} style="accent-color: var(--admin-gold); width: 18px; height: 18px;" />
+          Feature on Homepage Showcase
+        </label>
+      </div>
+    </div>
+
+    <!-- 3. Horological Specifications -->
+    <div>
+      <h3 style="font-family: var(--font-serif); font-size: 1.1rem; color: var(--admin-gold); margin-bottom: 1.25rem; border-bottom: 1px solid var(--admin-border-subtle); padding-bottom: 0.5rem;">
+        3. Horological &amp; Technical Specifications
+      </h3>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem;">
+        <div>
+          <label style="display: block; font-size: 0.8rem; font-weight: 600; color: #CBD5E1; margin-bottom: 0.4rem;">Calibre / Movement</label>
+          <input type="text" name="movement" value="{{ product.movement|default:'' }}" required style="width: 100%; background: rgba(6,9,14,0.6); border: 1px solid var(--admin-border-subtle); border-radius: 8px; padding: 0.65rem 0.9rem; color: #FFFFFF; font-size: 0.9rem;" placeholder="e.g. In-House Automatic Calibre C-9800" />
+        </div>
+        <div>
+          <label style="display: block; font-size: 0.8rem; font-weight: 600; color: #CBD5E1; margin-bottom: 0.4rem;">Dial Diameter (mm)</label>
+          <input type="number" step="0.1" min="0.1" max="999.9" name="dial_size_mm" value="{{ product.dial_size_mm|default:42.0 }}" style="width: 100%; background: rgba(6,9,14,0.6); border: 1px solid var(--admin-border-subtle); border-radius: 8px; padding: 0.65rem 0.9rem; color: #FFFFFF; font-size: 0.9rem;" />
+        </div>
+        <div>
+          <label style="display: block; font-size: 0.8rem; font-weight: 600; color: #CBD5E1; margin-bottom: 0.4rem;">Case Thickness (mm)</label>
+          <input type="number" step="0.1" min="0.1" max="999.9" name="case_thickness_mm" value="{{ product.case_thickness_mm|default:11.5 }}" style="width: 100%; background: rgba(6,9,14,0.6); border: 1px solid var(--admin-border-subtle); border-radius: 8px; padding: 0.65rem 0.9rem; color: #FFFFFF; font-size: 0.9rem;" />
+        </div>
+        <div>
+          <label style="display: block; font-size: 0.8rem; font-weight: 600; color: #CBD5E1; margin-bottom: 0.4rem;">Strap Material</label>
+          <input type="text" name="strap_material" value="{{ product.strap_material|default:'' }}" style="width: 100%; background: rgba(6,9,14,0.6); border: 1px solid var(--admin-border-subtle); border-radius: 8px; padding: 0.65rem 0.9rem; color: #FFFFFF; font-size: 0.9rem;" placeholder="e.g. 904L Steel Bracelet" />
+        </div>
+        <div>
+          <label style="display: block; font-size: 0.8rem; font-weight: 600; color: #CBD5E1; margin-bottom: 0.4rem;">Water Resistance</label>
+          <input type="text" name="water_resistance" value="{{ product.water_resistance|default:'50 Meters' }}" style="width: 100%; background: rgba(6,9,14,0.6); border: 1px solid var(--admin-border-subtle); border-radius: 8px; padding: 0.65rem 0.9rem; color: #FFFFFF; font-size: 0.9rem;" />
+        </div>
+        <div>
+          <label style="display: block; font-size: 0.8rem; font-weight: 600; color: #CBD5E1; margin-bottom: 0.4rem;">Crystal Glass Type</label>
+          <input type="text" name="glass_type" value="{{ product.glass_type|default:'Sapphire Crystal' }}" style="width: 100%; background: rgba(6,9,14,0.6); border: 1px solid var(--admin-border-subtle); border-radius: 8px; padding: 0.65rem 0.9rem; color: #FFFFFF; font-size: 0.9rem;" />
+        </div>
+        <div>
+          <label style="display: block; font-size: 0.8rem; font-weight: 600; color: #CBD5E1; margin-bottom: 0.4rem;">Case Material</label>
+          <input type="text" name="case_material" value="{{ product.case_material|default:'316L Stainless Steel' }}" required style="width: 100%; background: rgba(6,9,14,0.6); border: 1px solid var(--admin-border-subtle); border-radius: 8px; padding: 0.65rem 0.9rem; color: #FFFFFF; font-size: 0.9rem;" />
+        </div>
+        <div>
+          <label style="display: block; font-size: 0.8rem; font-weight: 600; color: #CBD5E1; margin-bottom: 0.4rem;">Gender</label>
+          <select name="gender" style="width: 100%; background: rgba(6,9,14,0.8); border: 1px solid var(--admin-border-subtle); border-radius: 8px; padding: 0.65rem 0.9rem; color: #CBD5E1; font-size: 0.9rem;">
+            <option value="unisex" {% if product.gender == 'unisex' %}selected{% endif %}>Unisex</option>
+            <option value="men" {% if product.gender == 'men' %}selected{% endif %}>Men</option>
+            <option value="women" {% if product.gender == 'women' %}selected{% endif %}>Women</option>
+          </select>
+        </div>
+        <div>
+          <label style="display: block; font-size: 0.8rem; font-weight: 600; color: #CBD5E1; margin-bottom: 0.4rem;">Warranty (Years)</label>
+          <input type="number" name="warranty_years" value="{{ product.warranty_years|default:2 }}" style="width: 100%; background: rgba(6,9,14,0.6); border: 1px solid var(--admin-border-subtle); border-radius: 8px; padding: 0.65rem 0.9rem; color: #FFFFFF; font-size: 0.9rem;" />
+        </div>
+        <div>
+          <label style="display: block; font-size: 0.8rem; font-weight: 600; color: #CBD5E1; margin-bottom: 0.4rem;">Power Reserve</label>
+          <input type="text" name="power_reserve" value="{{ product.power_reserve|default:'48 Hours' }}" style="width: 100%; background: rgba(6,9,14,0.6); border: 1px solid var(--admin-border-subtle); border-radius: 8px; padding: 0.65rem 0.9rem; color: #FFFFFF; font-size: 0.9rem;" />
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Imagery & Visual Assets (Upload from System) -->
+    <div>
+      <h3 style="font-family: var(--font-serif); font-size: 1.1rem; color: var(--admin-gold); margin-bottom: 1.25rem; border-bottom: 1px solid var(--admin-border-subtle); padding-bottom: 0.5rem;">
+        4. Watch Photography (Upload from Your Computer)
+      </h3>
+
+      <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 2rem; align-items: start;">
+
+        <!-- File Upload Area -->
+        <div>
+          <label style="display: block; font-size: 0.85rem; font-weight: 600; color: #CBD5E1; margin-bottom: 0.5rem;">
+            Upload Image File from Local System (.jpg, .jpeg, .png, .webp)
+          </label>
+          <input type="file"
+                 name="image"
+                 id="watchImageUploadInput"
+                 accept="image/png, image/jpeg, image/jpg, image/webp"
+                 onchange="previewUploadedWatchImage(event)"
+                 style="display: block; width: 100%; background: rgba(6,9,14,0.6); border: 1px dashed var(--admin-gold); border-radius: 8px; padding: 1.25rem; color: #FFFFFF; font-size: 0.88rem; cursor: pointer;" />
+          <div style="font-size: 0.75rem; color: var(--admin-text-muted); margin-top: 0.4rem;">
+            Select any watch image from your device storage. It will be uploaded and optimized automatically.
+          </div>
+
+          <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--admin-border-subtle);">
+            <label style="display: block; font-size: 0.78rem; color: var(--admin-text-muted); margin-bottom: 0.35rem;">
+              Or select from existing asset library:
+            </label>
+            <select name="image_filename" style="width: 100%; background: rgba(6,9,14,0.8); border: 1px solid var(--admin-border-subtle); border-radius: 6px; padding: 0.55rem 0.8rem; color: #CBD5E1; font-size: 0.85rem;">
+              <option value="analog_watch.jpg" {% if product.image_filename == 'analog_watch.jpg' %}selected{% endif %}>analog_watch.jpg (Classic Analog)</option>
+              <option value="skeleton_watch.jpg" {% if product.image_filename == 'skeleton_watch.jpg' %}selected{% endif %}>skeleton_watch.jpg (Automatic Skeleton)</option>
+              <option value="digital_luxury.jpg" {% if product.image_filename == 'digital_luxury.jpg' %}selected{% endif %}>digital_luxury.jpg (Digital Luxury)</option>
+              <option value="chronova_hero.jpg" {% if product.image_filename == 'chronova_hero.jpg' %}selected{% endif %}>chronova_hero.jpg (Heritage Tourbillon)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Live Visual Preview Box -->
+        <div style="background: rgba(6,9,14,0.5); border: 1px solid var(--admin-border); border-radius: 12px; padding: 1.25rem; text-align: center;">
+          <div style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--admin-gold); font-weight: 600; margin-bottom: 0.75rem;">
+            Image Preview
+          </div>
+          <div style="width: 180px; height: 180px; margin: 0 auto; border-radius: 10px; overflow: hidden; border: 1px solid rgba(229,193,88,0.3); background: rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center;">
+            <img id="watchImagePreviewElement"
+                 src="{% if is_edit %}{{ product.get_image_url }}{% else %}{% static 'images/analog_watch.jpg' %}{% endif %}"
+                 alt="Watch Preview"
+                 style="width: 100%; height: 100%; object-fit: cover;" />
+          </div>
+          <div id="watchImageNameLabel" style="font-size: 0.75rem; color: var(--admin-text-muted); margin-top: 0.65rem;">
+            {% if is_edit %}{{ product.image_filename }}{% else %}Default asset loaded{% endif %}
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <script>
+      function previewUploadedWatchImage(event) {
+        const file = event.target.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = function(e) {
+            const previewEl = document.getElementById('watchImagePreviewElement');
+            if (previewEl) previewEl.src = e.target.result;
+            const nameLbl = document.getElementById('watchImageNameLabel');
+            if (nameLbl) nameLbl.textContent = 'Uploaded: ' + file.name + ' (' + Math.round(file.size / 1024) + ' KB)';
+          };
+          reader.readAsDataURL(file);
+        }
+      }
+    </script>
+
+    <!-- Actions -->
+    <div style="display: flex; gap: 1rem; justify-content: flex-end; align-items: center; padding-top: 1rem; border-top: 1px solid var(--admin-border-subtle);">
+      {% if is_edit %}
+      <button type="button" onclick="window.openAdminConfirmModal({ title: 'Delete Timepiece', message: 'Are you sure you want to permanently delete timepiece \'{{ product.name|escapejs }}\'? This action cannot be undone and will delete all associated variants and images.', confirmText: 'Delete Timepiece', type: 'danger', onConfirm: function() { document.getElementById('deleteWatchForm').submit(); } });" class="admin-btn admin-btn-danger" style="margin-right: auto; padding: 0.75rem 1.5rem; background: rgba(220, 38, 38, 0.2); border-color: #EF4444; color: #FCA5A5;">
+        Delete Timepiece
+      </button>
+      {% endif %}
+      <a href="{% url 'admin_watches' %}" class="admin-btn admin-btn-outline">Cancel</a>
+      <button type="submit" class="admin-btn admin-btn-gold" style="padding: 0.75rem 2rem;">
+        {% if is_edit %}Save Changes{% else %}Create Timepiece &amp; Configure Variants{% endif %}
+      </button>
+    </div>
+
+  </form>
+
+  {% if is_edit %}
+  <form id="deleteWatchForm" method="post" action="{% url 'admin_watch_delete' product.id %}" style="display: none;">
+    {% csrf_token %}
+  </form>
+  {% endif %}
+</div>
+
+<script>
+  (function() {
+    const priceInput = document.getElementById('watchBasePriceInput');
+    const discountInput = document.getElementById('watchDiscountPriceInput');
+    const modelInput = document.getElementById('modelNumberInput');
+    const form = priceInput ? priceInput.closest('form') : (modelInput ? modelInput.closest('form') : null);
+
+    const existingModelNumbers = {{ existing_model_numbers_json|default:"[]"|safe }};
+    const currentModelNumber = "{{ current_model_number|default:'' }}".toUpperCase();
+    const MODEL_REGEX = /^CRN-[A-Z0-9]+(-[A-Z0-9]+)+$/;
+
+    function applyError(input, message) {
+      if (!input) return;
+      if (typeof window.chronovaSetError === 'function') {
+        window.chronovaSetError(input, message);
+      } else {
+        input.classList.remove('chronova-invalid-input');
+        void input.offsetWidth;
+        input.classList.add('chronova-invalid-input');
+        let errBadge = input.parentElement ? input.parentElement.querySelector('.chronova-field-error') : null;
+        if (!errBadge) {
+          errBadge = document.createElement('div');
+          errBadge.className = 'chronova-field-error';
+          input.parentNode.appendChild(errBadge);
+        }
+        errBadge.textContent = message;
+      }
+    }
+
+    function removeError(input) {
+      if (!input) return;
+      if (typeof window.chronovaClearError === 'function') {
+        window.chronovaClearError(input);
+      } else {
+        input.classList.remove('chronova-invalid-input');
+        const errBadge = input.parentElement ? input.parentElement.querySelector('.chronova-field-error') : null;
+        if (errBadge) errBadge.remove();
+      }
+    }
+
+    function notifyToast(message) {
+      if (typeof window.chronovaShowToast === 'function') {
+        window.chronovaShowToast(message);
+      }
+    }
+
+    function validateModelNumber(showToast = false) {
+      if (!modelInput) return true;
+      const rawVal = modelInput.value.trim().toUpperCase();
+      modelInput.value = rawVal;
+
+      if (!rawVal) {
+        applyError(modelInput, 'Model Reference Number is required.');
+        if (showToast) notifyToast('Model Reference Number is required.');
+        return false;
+      }
+      if (rawVal.length > 20) {
+        applyError(modelInput, 'Model Reference Number cannot exceed 20 characters.');
+        if (showToast) notifyToast('Model Reference Number cannot exceed 20 characters.');
+        return false;
+      }
+      if (!MODEL_REGEX.test(rawVal)) {
+        applyError(modelInput, 'Must follow pattern CRN-XXX-YYY (e.g. CRN-SKL-9800).');
+        if (showToast) notifyToast('Model Reference Number must follow pattern CRN-XXX-YYY (e.g. CRN-SKL-9800).');
+        return false;
+      }
+      const isDuplicate = existingModelNumbers.some(m => m === rawVal && m !== currentModelNumber);
+      if (isDuplicate) {
+        applyError(modelInput, 'Model Reference Number "' + rawVal + '" already exists. It must be unique.');
+        if (showToast) notifyToast('Model Reference Number "' + rawVal + '" already exists. It must be unique.');
+        return false;
+      }
+
+      removeError(modelInput);
+      return true;
+    }
+
+    function validatePrices(showToast = false) {
+      if (!priceInput) return true;
+      let valid = true;
+      let firstMsg = '';
+
+      const baseVal = priceInput.value.trim();
+      const baseNum = baseVal ? parseFloat(baseVal) : NaN;
+      const discVal = discountInput ? discountInput.value.trim() : '';
+      const discNum = discVal ? parseFloat(discVal) : null;
+
+      // Base retail price must be at least ₹50,000
+      if (baseVal === '' || isNaN(baseNum) || baseNum < 50000) {
+        applyError(priceInput, 'Base retail price must be at least ₹50,000.00.');
+        valid = false;
+        if (!firstMsg) firstMsg = 'Base retail price must be at least ₹50,000.00.';
+      } else {
+        removeError(priceInput);
+      }
+
+      // Discount price must be less than base price
+      if (discNum !== null && !isNaN(discNum)) {
+        if (!isNaN(baseNum) && discNum >= baseNum) {
+          applyError(discountInput, 'Discounted price must be less than base retail price (₹' + baseNum.toLocaleString('en-IN') + ').');
+          valid = false;
+          if (!firstMsg) firstMsg = 'Discounted price must be less than base retail price.';
+        } else {
+          removeError(discountInput);
+        }
+      } else if (discountInput) {
+        removeError(discountInput);
+      }
+
+      if (!valid && showToast && firstMsg) {
+        notifyToast(firstMsg);
+      }
+      return valid;
+    }
+
+    if (modelInput) {
+      modelInput.addEventListener('input', function() {
+        const val = this.value.trim().toUpperCase();
+        const isDuplicate = existingModelNumbers.some(m => m === val && m !== currentModelNumber);
+        if (MODEL_REGEX.test(val) && !isDuplicate) {
+          removeError(this);
+        }
+      });
+      modelInput.addEventListener('blur', function() {
+        validateModelNumber(false);
+      });
+    }
+
+    if (priceInput) {
+      priceInput.addEventListener('input', function() {
+        const val = parseFloat(priceInput.value);
+        if (!isNaN(val) && val >= 50000) {
+          removeError(priceInput);
+        }
+        if (discountInput && discountInput.value) {
+          const dVal = parseFloat(discountInput.value);
+          if (!isNaN(dVal) && !isNaN(val) && dVal < val) {
+            removeError(discountInput);
+          }
+        }
+      });
+      priceInput.addEventListener('blur', function() {
+        validatePrices(false);
+      });
+    }
+
+    if (discountInput) {
+      discountInput.addEventListener('input', function() {
+        const dVal = parseFloat(discountInput.value);
+        const bVal = priceInput ? parseFloat(priceInput.value) : NaN;
+        if (discountInput.value.trim() === '' || (!isNaN(dVal) && !isNaN(bVal) && dVal < bVal)) {
+          removeError(discountInput);
+        }
+      });
+      discountInput.addEventListener('blur', function() {
+        validatePrices(false);
+      });
+    }
+
+    if (form) {
+      form.addEventListener('submit', function(e) {
+        const isModelValid = validateModelNumber(true);
+        const arePricesValid = validatePrices(!isModelValid ? false : true);
+        if (!isModelValid || !arePricesValid) {
+          e.preventDefault();
+          e.stopPropagation();
+          e.stopImmediatePropagation();
+          const firstBad = form.querySelector('.chronova-invalid-input');
+          if (firstBad) {
+            firstBad.focus();
+            firstBad.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+          return false;
+        }
+      }, true);
+    }
+  })();
+</script>
+{% endblock %}

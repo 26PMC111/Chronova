@@ -1,0 +1,194 @@
+{% extends "admin_panel/base_admin.html" %}
+{% load static %}
+
+{% block content %}
+<div style="display: flex; flex-direction: column; gap: 1.75rem;">
+
+  <!-- Header Controls Bar -->
+  <div class="admin-card" style="padding: 1.25rem 1.5rem;">
+    <form method="get" action="{% url 'admin_watches' %}" style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; justify-content: space-between;">
+
+      <!-- Search Input -->
+      <div style="flex: 1; min-width: 250px; position: relative;">
+        <input type="text"
+               name="q"
+               value="{{ query }}"
+               placeholder="Search by watch name, model reference, calibre..."
+               style="width: 100%; background: rgba(6, 9, 14, 0.6); border: 1px solid var(--admin-border-subtle); border-radius: 8px; padding: 0.65rem 1rem 0.65rem 2.5rem; color: #FFFFFF; font-size: 0.88rem;" />
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="position: absolute; left: 0.85rem; top: 50%; transform: translateY(-50%); color: var(--admin-text-muted);">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </div>
+
+      <!-- Category Filter -->
+      <select name="category" onchange="this.form.submit()" style="background: rgba(6, 9, 14, 0.8); border: 1px solid var(--admin-border-subtle); border-radius: 8px; padding: 0.65rem 1rem; color: #CBD5E1; font-size: 0.85rem;">
+        <option value="">All Categories</option>
+        {% for cat in categories %}
+        <option value="{{ cat.slug }}" {% if selected_category == cat.slug %}selected{% endif %}>{{ cat.name }}</option>
+        {% endfor %}
+      </select>
+
+      <!-- Stock Status Filter -->
+      <select name="stock" onchange="this.form.submit()" style="background: rgba(6, 9, 14, 0.8); border: 1px solid var(--admin-border-subtle); border-radius: 8px; padding: 0.65rem 1rem; color: #CBD5E1; font-size: 0.85rem;">
+        <option value="">All Inventory</option>
+        <option value="available" {% if selected_stock == 'available' %}selected{% endif %}>In Stock</option>
+        <option value="low" {% if selected_stock == 'low' %}selected{% endif %}>Low Stock (&le; 5)</option>
+        <option value="out" {% if selected_stock == 'out' %}selected{% endif %}>Sold Out</option>
+      </select>
+
+      <button type="submit" class="admin-btn admin-btn-outline" style="padding: 0.6rem 1rem;">Filter</button>
+      {% if query or selected_category or selected_stock %}
+      <a href="{% url 'admin_watches' %}" class="admin-btn admin-btn-outline" style="color: #F87171; border-color: rgba(239,68,68,0.3); padding: 0.6rem 1rem;">Clear</a>
+      {% endif %}
+
+      <a href="{% url 'admin_watch_add' %}" class="admin-btn admin-btn-gold" style="margin-left: auto;">
+        + Add New Timepiece
+      </a>
+    </form>
+  </div>
+
+  <!-- Watches Table -->
+  <div class="admin-card" style="padding: 0; overflow: hidden;">
+    {% if watches %}
+    <div style="overflow-x: auto;">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Timepiece</th>
+            <th>Category &amp; Movement</th>
+            <th>Pricing</th>
+            <th>Stock</th>
+            <th>Variants</th>
+            <th>Status</th>
+            <th style="text-align: right;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for w in watches %}
+          <tr>
+            <td>
+              <div style="display: flex; align-items: center; gap: 1rem;">
+                <img src="{{ w.get_image_url }}" alt="{{ w.name }}" style="width: 52px; height: 52px; border-radius: 8px; object-fit: cover; border: 1px solid var(--admin-border);" />
+                <div>
+                  <a href="{% url 'admin_watch_edit' w.id %}" style="font-weight: 600; color: #FFFFFF; text-decoration: none; font-size: 0.95rem;">
+                    {{ w.name }}
+                  </a>
+                  <div style="font-size: 0.78rem; color: var(--admin-text-muted);">
+                    Ref: {{ w.model_number|default:"CRN-HOROLOGY" }}
+                  </div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div style="display: flex; gap: 0.35rem; align-items: center; flex-wrap: wrap; margin-bottom: 0.25rem;">
+                <span style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.18); color: #CBD5E1; padding: 2px 7px; border-radius: 4px; font-size: 0.72rem; font-weight: 600;">
+                  {{ w.category.name|default:"Luxury Horology" }}
+                </span>
+                {% if w.collection %}
+                <span style="background: rgba(229,193,88,0.12); border: 1px solid rgba(229,193,88,0.45); color: #E5C158; padding: 2px 7px; border-radius: 4px; font-size: 0.72rem; font-weight: 600;">
+                  ✦ {{ w.collection.name }}
+                </span>
+                {% endif %}
+              </div>
+              <div style="font-size: 0.75rem; color: var(--admin-text-muted); max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                {{ w.movement|default:w.case_material }}
+              </div>
+            </td>
+            <td>
+              <div style="font-weight: 700; color: #FFFFFF;">
+                Rs {{ w.price|floatformat:0 }}
+              </div>
+              {% if w.discount_price and w.discount_price < w.price %}
+              <div style="font-size: 0.72rem; color: #10B981;">
+                Discount: Rs {{ w.discount_price|floatformat:0 }}
+              </div>
+              {% endif %}
+            </td>
+            <td>
+              {% if w.stock == 0 %}
+              <span style="background: rgba(239,68,68,0.15); color: #F87171; border: 1px solid rgba(239,68,68,0.3); padding: 3px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 600;">Out of Stock</span>
+              {% elif w.stock <= 5 %}
+              <span style="background: rgba(245,158,11,0.15); color: #FBBF24; border: 1px solid rgba(245,158,11,0.3); padding: 3px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 600;">{{ w.stock }} left</span>
+              {% else %}
+              <span style="background: rgba(16,185,129,0.15); color: #34D399; border: 1px solid rgba(16,185,129,0.3); padding: 3px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 600;">{{ w.stock }} units</span>
+              {% endif %}
+            </td>
+            <td>
+              <a href="{% url 'admin_watch_variants' w.id %}" style="display: inline-flex; align-items: center; gap: 0.35rem; color: var(--admin-gold); text-decoration: none; font-size: 0.8rem; background: rgba(229,193,88,0.1); padding: 4px 10px; border-radius: 6px; border: 1px solid var(--admin-border);">
+                <span>{{ w.variants.count }}</span> Configs &rarr;
+              </a>
+            </td>
+            <td>
+              {% if w.is_available %}
+              <span class="status-badge status-delivered" style="font-size: 0.72rem;">Available</span>
+              {% else %}
+              <span class="status-badge status-cancelled" style="font-size: 0.72rem;">Archived</span>
+              {% endif %}
+            </td>
+            <td style="text-align: right;">
+              <div style="display: inline-flex; gap: 0.5rem;">
+                <a href="{% url 'admin_watch_edit' w.id %}" class="admin-btn admin-btn-outline" style="padding: 0.4rem 0.75rem; font-size: 0.78rem;">
+                  Edit
+                </a>
+                <a href="{% url 'watch_detail' w.id %}" target="_blank" class="admin-btn admin-btn-outline" style="padding: 0.4rem 0.75rem; font-size: 0.78rem;" title="View Live Page">
+                  Preview
+                </a>
+                <form method="post" action="{% url 'admin_watch_toggle_block' w.id %}" style="display: inline;"
+                      data-confirm="{% if w.is_available %}Block timepiece '{{ w.name|escapejs }}'? It will be hidden from customer catalog.{% else %}Unblock timepiece '{{ w.name|escapejs }}'? It will be published to the catalog.{% endif %}"
+                      data-confirm-title="{% if w.is_available %}Block Timepiece{% else %}Unblock Timepiece{% endif %}"
+                      data-confirm-btn="{% if w.is_available %}Block Watch{% else %}Unblock Watch{% endif %}"
+                      data-confirm-type="{% if w.is_available %}danger{% else %}gold{% endif %}">
+                  {% csrf_token %}
+                  {% if w.is_available %}
+                  <button type="submit" class="admin-btn admin-btn-danger" style="padding: 0.4rem 0.75rem; font-size: 0.78rem;">
+                    Block Watch
+                  </button>
+                  {% else %}
+                  <button type="submit" class="admin-btn admin-btn-outline" style="padding: 0.4rem 0.75rem; font-size: 0.78rem; border-color: #10B981; color: #34D399;">
+                    Unblock Watch
+                  </button>
+                  {% endif %}
+                </form>
+                <form method="post" action="{% url 'admin_watch_delete' w.id %}" style="display: inline;"
+                      data-confirm="Are you sure you want to permanently delete timepiece '{{ w.name|escapejs }}'? This action cannot be undone and will delete all variants and gallery images."
+                      data-confirm-title="Delete Timepiece"
+                      data-confirm-btn="Delete Timepiece"
+                      data-confirm-type="danger">
+                  {% csrf_token %}
+                  <button type="submit" class="admin-btn admin-btn-danger" style="padding: 0.4rem 0.75rem; font-size: 0.78rem; background: rgba(220, 38, 38, 0.2); border-color: #EF4444; color: #FCA5A5;">
+                    Delete
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if watches.has_other_pages %}
+    <div style="display: flex; justify-content: center; gap: 0.5rem; padding: 1.25rem; border-top: 1px solid var(--admin-border-subtle);">
+      {% if watches.has_previous %}
+      <a href="?page={{ watches.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}" class="admin-btn admin-btn-outline" style="padding: 0.4rem 0.85rem;">&larr; Prev</a>
+      {% endif %}
+      <span style="display: flex; align-items: center; padding: 0 1rem; font-size: 0.85rem; color: var(--admin-text-muted);">
+        Page {{ watches.number }} of {{ watches.paginator.num_pages }}
+      </span>
+      {% if watches.has_next %}
+      <a href="?page={{ watches.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}" class="admin-btn admin-btn-outline" style="padding: 0.4rem 0.85rem;">Next &rarr;</a>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div style="text-align: center; padding: 4rem 2rem; color: var(--admin-text-muted);">
+      No timepieces found matching your search criteria.
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

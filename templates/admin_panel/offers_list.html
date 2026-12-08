@@ -1,0 +1,255 @@
+{% extends "admin_panel/base_admin.html" %}
+{% load static %}
+
+{% block content %}
+<div style="display: flex; flex-direction: column; gap: 2rem;">
+
+  <!-- Header Banner -->
+  <div class="admin-card" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <h2 style="font-family: var(--font-serif); font-size: 1.5rem; color: #FFFFFF; margin: 0;">
+        Coupons &amp; Offer Codes
+      </h2>
+      <div style="font-size: 0.8rem; color: var(--admin-text-muted); margin-top: 0.25rem;">
+        Create promotional coupon codes and percentage discounts that users can apply in their shopping cart and checkout
+      </div>
+    </div>
+  </div>
+
+  <!-- Metric Badges Row -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem;">
+    <div class="admin-card" style="display: flex; align-items: center; gap: 1.25rem;">
+      <div style="width: 48px; height: 48px; border-radius: 12px; background: rgba(229,193,88,0.15); border: 1px solid rgba(229,193,88,0.3); display: flex; align-items: center; justify-content: center; color: var(--admin-gold);">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+          <line x1="7" y1="7" x2="7.01" y2="7"></line>
+        </svg>
+      </div>
+      <div>
+        <div style="font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--admin-text-muted);">Total Offers</div>
+        <div style="font-size: 1.6rem; font-weight: 700; color: #FFFFFF; font-family: var(--font-serif);">{{ total_offers }}</div>
+      </div>
+    </div>
+
+    <div class="admin-card" style="display: flex; align-items: center; gap: 1.25rem;">
+      <div style="width: 48px; height: 48px; border-radius: 12px; background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.3); display: flex; align-items: center; justify-content: center; color: #34D399;">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+      </div>
+      <div>
+        <div style="font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--admin-text-muted);">Active Offers</div>
+        <div style="font-size: 1.6rem; font-weight: 700; color: #34D399; font-family: var(--font-serif);">{{ active_offers }}</div>
+      </div>
+    </div>
+
+    <div class="admin-card" style="display: flex; align-items: center; gap: 1.25rem;">
+      <div style="width: 48px; height: 48px; border-radius: 12px; background: rgba(59,130,246,0.15); border: 1px solid rgba(59,130,246,0.3); display: flex; align-items: center; justify-content: center; color: #60A5FA;">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="19" y1="5" x2="5" y2="19"></line>
+          <circle cx="6.5" cy="6.5" r="2.5"></circle>
+          <circle cx="17.5" cy="17.5" r="2.5"></circle>
+        </svg>
+      </div>
+      <div>
+        <div style="font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--admin-text-muted);">Avg Discount</div>
+        <div style="font-size: 1.6rem; font-weight: 700; color: #60A5FA; font-family: var(--font-serif);">{{ avg_discount }}%</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION: OFFERS LIST & CREATE OFFER FORM -->
+  <div style="display: grid; grid-template-columns: 1.7fr 1.1fr; gap: 2rem; align-items: start;">
+
+    <!-- Left: Offers Table -->
+    <div class="admin-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+        <div>
+          <h3 style="font-family: var(--font-serif); font-size: 1.25rem; color: var(--admin-gold); margin: 0;">
+            Configured Coupons ({{ offers.count }})
+          </h3>
+          <div style="font-size: 0.78rem; color: var(--admin-text-muted); margin-top: 2px;">
+            Active offer codes can be redeemed immediately by customers in cart &amp; checkout
+          </div>
+        </div>
+      </div>
+
+      {% if offers %}
+      <div style="overflow-x: auto;">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Coupon Code</th>
+              <th>Campaign / Title</th>
+              <th>Discount</th>
+              <th>Status</th>
+              <th style="text-align: right;">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for offer in offers %}
+            <tr>
+              <td>
+                <span style="font-family: monospace; font-size: 0.92rem; font-weight: 700; color: var(--admin-gold); background: rgba(229,193,88,0.12); border: 1px solid rgba(229,193,88,0.3); padding: 3px 8px; border-radius: 4px; letter-spacing: 0.05em;">
+                  {{ offer.code }}
+                </span>
+                <div style="font-size: 0.72rem; color: var(--admin-text-muted); margin-top: 4px;">
+                  Created: {{ offer.created_at|date:"d M Y" }}
+                </div>
+              </td>
+              <td>
+                <div style="font-weight: 600; color: #FFFFFF; font-size: 0.92rem;">{{ offer.title }}</div>
+                {% if offer.description %}
+                <div style="font-size: 0.75rem; color: var(--admin-text-muted); margin-top: 2px; max-width: 200px;">
+                  {{ offer.description }}
+                </div>
+                {% endif %}
+              </td>
+              <td>
+                <span style="display: inline-block; font-size: 0.82rem; font-weight: 700; color: #34D399; background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.3); padding: 3px 9px; border-radius: 999px;">
+                  {{ offer.discount_percentage }}% OFF
+                </span>
+              </td>
+              <td>
+                {% if offer.active %}
+                <span style="display: inline-flex; align-items: center; gap: 4px; color: #34D399; font-size: 0.78rem; font-weight: 600;">
+                  <span style="width: 7px; height: 7px; border-radius: 50%; background: #34D399;"></span> Active
+                </span>
+                {% else %}
+                <span style="display: inline-flex; align-items: center; gap: 4px; color: #94A3B8; font-size: 0.78rem; font-weight: 500;">
+                  <span style="width: 7px; height: 7px; border-radius: 50%; background: #64748B;"></span> Inactive
+                </span>
+                {% endif %}
+              </td>
+              <td style="text-align: right;">
+                <div style="display: flex; gap: 0.5rem; justify-content: flex-end; align-items: center;">
+                  <!-- Toggle Active Status Form -->
+                  <form method="POST" action="{% url 'admin_offer_toggle' offer.id %}" style="display: inline; margin: 0;">
+                    {% csrf_token %}
+                    <button type="submit" class="admin-btn admin-btn-outline" style="padding: 0.35rem 0.65rem; font-size: 0.75rem;" title="{% if offer.active %}Deactivate{% else %}Activate{% endif %} this offer">
+                      {% if offer.active %}Deactivate{% else %}Activate{% endif %}
+                    </button>
+                  </form>
+
+                  <!-- Delete Offer Form -->
+                  <form method="POST" action="{% url 'admin_offer_delete' offer.id %}" style="display: inline; margin: 0;" onsubmit="return confirm('Are you sure you want to delete coupon code '{{ offer.code }}'?');">
+                    {% csrf_token %}
+                    <button type="submit" class="admin-btn admin-btn-danger" style="padding: 0.35rem 0.65rem; font-size: 0.75rem;" title="Delete offer">
+                      Delete
+                    </button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div style="text-align: center; padding: 3.5rem 1rem; color: var(--admin-text-muted);">
+        <p style="font-size: 0.95rem; margin-bottom: 0.5rem;">No coupons or offer codes configured yet.</p>
+        <p style="font-size: 0.8rem; color: #64748B;">Use the form on the right to add your first promotional discount code.</p>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Right: Add New Offer Form -->
+    <div class="admin-card" style="position: sticky; top: 100px;">
+      <h3 style="font-family: var(--font-serif); font-size: 1.25rem; color: #FFFFFF; margin-bottom: 0.35rem;">
+        + Add New Offer Code
+      </h3>
+      <div style="font-size: 0.78rem; color: var(--admin-text-muted); margin-bottom: 1.5rem;">
+        Create a new discount percentage code for customers
+      </div>
+
+      <form method="POST" action="{% url 'admin_offer_add' %}" style="display: flex; flex-direction: column; gap: 1.15rem;">
+        {% csrf_token %}
+
+        <!-- Field 1: Coupon Code -->
+        <div>
+          <label style="display: block; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--admin-gold); font-weight: 600; margin-bottom: 0.4rem;">
+            Coupon Code *
+          </label>
+          <input
+            type="text"
+            name="code"
+            placeholder="e.g. WELCOME20, FESTIVE15"
+            style="width: 100%; background: rgba(7, 10, 14, 0.85); border: 1px solid var(--admin-border); border-radius: 8px; padding: 0.7rem 0.9rem; color: #FFFFFF; font-size: 0.92rem; font-family: monospace; text-transform: uppercase;"
+            required
+            autocomplete="off"
+          />
+          <div style="font-size: 0.72rem; color: #64748B; margin-top: 0.25rem;">Letters and numbers only. Automatically capitalized.</div>
+        </div>
+
+        <!-- Field 2: Discount Percentage -->
+        <div>
+          <label style="display: block; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--admin-gold); font-weight: 600; margin-bottom: 0.4rem;">
+            Discount Percentage (%) *
+          </label>
+          <div style="position: relative;">
+            <input
+              type="number"
+              name="discount_percentage"
+              min="1"
+              max="90"
+              value="10"
+              placeholder="e.g. 10 for 10%"
+              style="width: 100%; background: rgba(7, 10, 14, 0.85); border: 1px solid var(--admin-border); border-radius: 8px; padding: 0.7rem 2.5rem 0.7rem 0.9rem; color: #FFFFFF; font-size: 0.95rem; font-weight: 600;"
+              required
+            />
+            <span style="position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); color: var(--admin-gold); font-weight: 700; font-size: 0.95rem;">%</span>
+          </div>
+          <div style="font-size: 0.72rem; color: #64748B; margin-top: 0.25rem;">Enter a value between 1 and 90 (e.g., 10 gives 10% off).</div>
+        </div>
+
+        <!-- Field 3: Campaign Title -->
+        <div>
+          <label style="display: block; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--admin-text-muted); font-weight: 600; margin-bottom: 0.4rem;">
+            Offer / Campaign Title
+          </label>
+          <input
+            type="text"
+            name="title"
+            placeholder="e.g. Inaugural Privilege Collector Discount"
+            style="width: 100%; background: rgba(7, 10, 14, 0.85); border: 1px solid var(--admin-border); border-radius: 8px; padding: 0.7rem 0.9rem; color: #FFFFFF; font-size: 0.88rem;"
+          />
+        </div>
+
+        <!-- Field 4: Description -->
+        <div>
+          <label style="display: block; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--admin-text-muted); font-weight: 600; margin-bottom: 0.4rem;">
+            Description (Optional)
+          </label>
+          <textarea
+            name="description"
+            rows="2"
+            placeholder="e.g. Exclusive seasonal invitation code for horology enthusiasts"
+            style="width: 100%; background: rgba(7, 10, 14, 0.85); border: 1px solid var(--admin-border); border-radius: 8px; padding: 0.7rem 0.9rem; color: #FFFFFF; font-size: 0.85rem; resize: vertical;"
+          ></textarea>
+        </div>
+
+        <!-- Field 5: Active Status Checkbox -->
+        <div style="display: flex; align-items: center; gap: 0.65rem; padding: 0.25rem 0;">
+          <input
+            type="checkbox"
+            name="active"
+            id="offerActive"
+            checked
+            style="accent-color: #E5C158; width: 17px; height: 17px; cursor: pointer;"
+          />
+          <label for="offerActive" style="color: #CBD5E1; font-size: 0.85rem; cursor: pointer;">
+            Activate code immediately upon creation
+          </label>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" class="admin-btn admin-btn-gold" style="width: 100%; justify-content: center; padding: 0.85rem; font-size: 0.92rem; margin-top: 0.5rem;">
+          + Create Offer Code
+        </button>
+      </form>
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}

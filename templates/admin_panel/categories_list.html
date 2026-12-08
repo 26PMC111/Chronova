@@ -1,0 +1,300 @@
+{% extends "admin_panel/base_admin.html" %}
+{% load static %}
+
+{% block content %}
+<div style="display: flex; flex-direction: column; gap: 2.5rem;">
+
+  <!-- Header Banner -->
+  <div class="admin-card" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <h2 style="font-family: var(--font-serif); font-size: 1.5rem; color: #FFFFFF;">
+        Categories &amp; Collections Management
+      </h2>
+      <div style="font-size: 0.8rem; color: var(--admin-text-muted); margin-top: 0.25rem;">
+        Organize your luxury watches by category genres and thematic design collections
+      </div>
+    </div>
+    <div>
+      <a href="{% url 'admin_watch_add' %}" class="admin-btn admin-btn-gold">
+        + Add New Watch
+      </a>
+    </div>
+  </div>
+
+  <!-- SECTION 1: WATCH CATEGORIES -->
+  <div style="display: grid; grid-template-columns: 1.7fr 1.1fr; gap: 2rem; align-items: start;">
+
+    <!-- Categories List Table -->
+    <div class="admin-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+        <div>
+          <h3 style="font-family: var(--font-serif); font-size: 1.25rem; color: var(--admin-gold);">
+            Watch Categories ({{ categories.count }})
+          </h3>
+          <div style="font-size: 0.78rem; color: var(--admin-text-muted);">Classification by watch genre (Analog, Automatic Skeleton, etc.)</div>
+        </div>
+      </div>
+
+      {% if categories %}
+      <div style="overflow-x: auto;">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Category Name</th>
+              <th>Slug / URL</th>
+              <th>Watches</th>
+              <th>Order</th>
+              <th>Status</th>
+              <th style="text-align: right;">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for cat in categories %}
+            <tr>
+              <td>
+                <div style="font-weight: 600; color: #FFFFFF; font-size: 0.95rem;">{{ cat.name }}</div>
+                {% if cat.description %}
+                <div style="font-size: 0.75rem; color: var(--admin-text-muted); max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                  {{ cat.description }}
+                </div>
+                {% endif %}
+              </td>
+              <td>
+                <span style="font-family: monospace; font-size: 0.8rem; color: var(--admin-gold); background: rgba(229,193,88,0.1); padding: 2px 6px; border-radius: 4px;">
+                  {{ cat.slug }}
+                </span>
+              </td>
+              <td>
+                <a href="{% url 'admin_watches' %}?category={{ cat.slug }}" style="color: #60A5FA; font-weight: 600; text-decoration: none; font-size: 0.85rem;">
+                  {{ cat.products_count }} watch{% if cat.products_count != 1 %}es{% endif %}
+                </a>
+              </td>
+              <td style="color: var(--admin-text-muted); font-size: 0.85rem;">
+                {{ cat.display_order }}
+              </td>
+              <td>
+                {% if cat.is_active %}
+                <span style="color: #34D399; font-size: 0.75rem; font-weight: 600;">Active</span>
+                {% else %}
+                <span style="color: #F87171; font-size: 0.75rem; font-weight: 600;">Hidden</span>
+                {% endif %}
+              </td>
+              <td style="text-align: right;">
+                <div style="display: inline-flex; gap: 0.4rem; justify-content: flex-end;">
+                  <form method="post" action="{% url 'admin_category_toggle_block' cat.id %}" style="margin: 0; display: inline;"
+                      data-confirm="{% if cat.is_active %}Block category '{{ cat.name|escapejs }}'? It will be hidden from customer navigation.{% else %}Unblock category '{{ cat.name|escapejs }}'? It will be restored to active navigation.{% endif %}"
+                      data-confirm-title="{% if cat.is_active %}Block Category{% else %}Unblock Category{% endif %}"
+                      data-confirm-btn="{% if cat.is_active %}Block Category{% else %}Unblock Category{% endif %}"
+                      data-confirm-type="{% if cat.is_active %}danger{% else %}gold{% endif %}">
+                    {% csrf_token %}
+                    {% if cat.is_active %}
+                    <button type="submit" class="admin-btn admin-btn-danger" style="padding: 0.35rem 0.75rem; font-size: 0.74rem;">
+                      Block Category
+                    </button>
+                    {% else %}
+                    <button type="submit" class="admin-btn admin-btn-outline" style="padding: 0.35rem 0.75rem; font-size: 0.74rem; border-color: #10B981; color: #34D399;">
+                      Unblock Category
+                    </button>
+                    {% endif %}
+                  </form>
+                  <form method="post" action="{% url 'admin_category_delete' cat.id %}" style="margin: 0; display: inline;"
+                      data-confirm="Are you sure you want to permanently delete category '{{ cat.name|escapejs }}'? Any assigned watches will be unlinked."
+                      data-confirm-title="Delete Category"
+                      data-confirm-btn="Delete Category"
+                      data-confirm-type="danger">
+                    {% csrf_token %}
+                    <button type="submit" class="admin-btn admin-btn-danger" style="padding: 0.35rem 0.75rem; font-size: 0.74rem; background: rgba(220, 38, 38, 0.2); border-color: #EF4444; color: #FCA5A5;">
+                      Delete
+                    </button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div style="text-align: center; padding: 2rem; color: var(--admin-text-muted);">
+        No categories registered yet.
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Add Category Form Card -->
+    <div class="admin-card" style="border: 1px solid var(--admin-border);">
+      <h3 style="font-family: var(--font-serif); font-size: 1.15rem; color: #FFFFFF; margin-bottom: 1.25rem;">
+        + Create New Category
+      </h3>
+
+      <form method="post" action="{% url 'admin_categories' %}" style="display: flex; flex-direction: column; gap: 1rem;"
+          data-confirm="Create and register new timepiece category?"
+          data-confirm-title="Add Category"
+          data-confirm-btn="Add Category"
+          data-confirm-type="gold">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="add_category" />
+
+        <div>
+          <label style="display: block; font-size: 0.8rem; font-weight: 600; color: #CBD5E1; margin-bottom: 0.35rem;">Category Name *</label>
+          <input type="text" name="name" required placeholder="e.g. Chronograph Masterpieces" style="width: 100%; background: rgba(6,9,14,0.6); border: 1px solid var(--admin-border-subtle); border-radius: 8px; padding: 0.65rem 0.9rem; color: #FFFFFF; font-size: 0.88rem;" />
+        </div>
+
+        <div>
+          <label style="display: block; font-size: 0.8rem; font-weight: 600; color: #CBD5E1; margin-bottom: 0.35rem;">Description</label>
+          <textarea name="description" rows="3" required placeholder="Brief summary of watches in this category..." style="width: 100%; background: rgba(6,9,14,0.6); border: 1px solid var(--admin-border-subtle); border-radius: 8px; padding: 0.65rem 0.9rem; color: #FFFFFF; font-size: 0.88rem; font-family: inherit;"></textarea>
+        </div>
+
+        <div>
+          <label style="display: block; font-size: 0.8rem; font-weight: 600; color: #CBD5E1; margin-bottom: 0.35rem;">Display Sorting Order</label>
+          <input type="number" name="display_order" value="0" style="width: 100%; background: rgba(6,9,14,0.6); border: 1px solid var(--admin-border-subtle); border-radius: 8px; padding: 0.65rem 0.9rem; color: #FFFFFF; font-size: 0.88rem;" />
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 0.6rem; padding: 0.25rem 0;">
+          <input type="checkbox" name="is_active" checked style="width: 18px; height: 18px; accent-color: var(--admin-gold);" />
+          <span style="font-size: 0.85rem; color: #FFFFFF;">Active &amp; Visible in Store Filters</span>
+        </div>
+
+        <button type="submit" class="admin-btn admin-btn-gold" style="width: 100%; margin-top: 0.5rem; padding: 0.75rem;">
+          Add Category
+        </button>
+      </form>
+    </div>
+
+  </div>
+
+  <!-- SECTION 2: DESIGNER COLLECTIONS -->
+  <div style="display: grid; grid-template-columns: 1.7fr 1.1fr; gap: 2rem; align-items: start;">
+
+    <!-- Collections List Table -->
+    <div class="admin-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+        <div>
+          <h3 style="font-family: var(--font-serif); font-size: 1.25rem; color: var(--admin-gold);">
+            Designer Collections ({{ collections.count }})
+          </h3>
+          <div style="font-size: 0.78rem; color: var(--admin-text-muted);">Curated product lines (Heritage Line, Vanguard, Limited Editions)</div>
+        </div>
+      </div>
+
+      {% if collections %}
+      <div style="overflow-x: auto;">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Collection Name</th>
+              <th>Slug / Reference</th>
+              <th>Assigned Watches</th>
+              <th>Status</th>
+              <th style="text-align: right;">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for col in collections %}
+            <tr>
+              <td>
+                <div style="font-weight: 600; color: #FFFFFF; font-size: 0.95rem;">{{ col.name }}</div>
+                {% if col.description %}
+                <div style="font-size: 0.75rem; color: var(--admin-text-muted); max-width: 250px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                  {{ col.description }}
+                </div>
+                {% endif %}
+              </td>
+              <td>
+                <span style="font-family: monospace; font-size: 0.8rem; color: var(--admin-gold); background: rgba(229,193,88,0.1); padding: 2px 6px; border-radius: 4px;">
+                  {{ col.slug }}
+                </span>
+              </td>
+              <td>
+                <span style="color: #60A5FA; font-weight: 600; font-size: 0.85rem;">
+                  {{ col.products_count }} watch{% if col.products_count != 1 %}es{% endif %}
+                </span>
+              </td>
+              <td>
+                {% if col.is_active %}
+                <span style="color: #34D399; font-size: 0.75rem; font-weight: 600;">Active</span>
+                {% else %}
+                <span style="color: #F87171; font-size: 0.75rem; font-weight: 600;">Hidden</span>
+                {% endif %}
+              </td>
+              <td style="text-align: right;">
+                <div style="display: inline-flex; gap: 0.4rem; justify-content: flex-end;">
+                  <form method="post" action="{% url 'admin_collection_toggle_block' col.id %}" style="margin: 0; display: inline;"
+                      data-confirm="{% if col.is_active %}Block collection '{{ col.name|escapejs }}'? It will be hidden from customer navigation.{% else %}Unblock collection '{{ col.name|escapejs }}'? It will be restored and visible.{% endif %}"
+                      data-confirm-title="{% if col.is_active %}Block Collection{% else %}Unblock Collection{% endif %}"
+                      data-confirm-btn="{% if col.is_active %}Block Collection{% else %}Unblock Collection{% endif %}"
+                      data-confirm-type="{% if col.is_active %}danger{% else %}gold{% endif %}">
+                    {% csrf_token %}
+                    {% if col.is_active %}
+                    <button type="submit" class="admin-btn admin-btn-danger" style="padding: 0.35rem 0.75rem; font-size: 0.74rem;">
+                      Block Collection
+                    </button>
+                    {% else %}
+                    <button type="submit" class="admin-btn admin-btn-outline" style="padding: 0.35rem 0.75rem; font-size: 0.74rem; border-color: #10B981; color: #34D399;">
+                      Unblock Collection
+                    </button>
+                    {% endif %}
+                  </form>
+                  <form method="post" action="{% url 'admin_collection_delete' col.id %}" style="margin: 0; display: inline;"
+                      data-confirm="Are you sure you want to permanently delete collection '{{ col.name|escapejs }}'? Any assigned watches will be unlinked."
+                      data-confirm-title="Delete Collection"
+                      data-confirm-btn="Delete Collection"
+                      data-confirm-type="danger">
+                    {% csrf_token %}
+                    <button type="submit" class="admin-btn admin-btn-danger" style="padding: 0.35rem 0.75rem; font-size: 0.74rem; background: rgba(220, 38, 38, 0.2); border-color: #EF4444; color: #FCA5A5;">
+                      Delete
+                    </button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div style="text-align: center; padding: 2rem; color: var(--admin-text-muted);">
+        No designer collections registered yet.
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Add Collection Form Card -->
+    <div class="admin-card" style="border: 1px solid var(--admin-border);">
+      <h3 style="font-family: var(--font-serif); font-size: 1.15rem; color: #FFFFFF; margin-bottom: 1.25rem;">
+        + Create New Collection
+      </h3>
+
+      <form method="post" action="{% url 'admin_categories' %}" style="display: flex; flex-direction: column; gap: 1rem;"
+          data-confirm="Create and register new timepiece collection?"
+          data-confirm-title="Add Collection"
+          data-confirm-btn="Add Collection"
+          data-confirm-type="gold">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="add_collection" />
+
+        <div>
+          <label style="display: block; font-size: 0.8rem; font-weight: 600; color: #CBD5E1; margin-bottom: 0.35rem;">Collection Name *</label>
+          <input type="text" name="name" required placeholder="e.g. Royal Vanguard Series" style="width: 100%; background: rgba(6,9,14,0.6); border: 1px solid var(--admin-border-subtle); border-radius: 8px; padding: 0.65rem 0.9rem; color: #FFFFFF; font-size: 0.88rem;" />
+        </div>
+
+        <div>
+          <label style="display: block; font-size: 0.8rem; font-weight: 600; color: #CBD5E1; margin-bottom: 0.35rem;">Description</label>
+          <textarea name="description" rows="3" required placeholder="Theme and aesthetic story of this collection..." style="width: 100%; background: rgba(6,9,14,0.6); border: 1px solid var(--admin-border-subtle); border-radius: 8px; padding: 0.65rem 0.9rem; color: #FFFFFF; font-size: 0.88rem; font-family: inherit;"></textarea>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 0.6rem; padding: 0.25rem 0;">
+          <input type="checkbox" name="is_active" checked style="width: 18px; height: 18px; accent-color: var(--admin-gold);" />
+          <span style="font-size: 0.85rem; color: #FFFFFF;">Active &amp; Featured</span>
+        </div>
+
+        <button type="submit" class="admin-btn admin-btn-gold" style="width: 100%; margin-top: 0.5rem; padding: 0.75rem;">
+          Add Collection
+        </button>
+      </form>
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}

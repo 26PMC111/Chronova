@@ -1,0 +1,152 @@
+{% extends "admin_panel/base_admin.html" %}
+{% load static %}
+
+{% block content %}
+<div style="display: flex; flex-direction: column; gap: 1.75rem;">
+
+  <!-- Status Filter Tabs -->
+  <div style="display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 0.25rem;">
+    <a href="{% url 'admin_orders' %}?status=all{% if query %}&q={{ query }}{% endif %}"
+       class="admin-btn {% if status_filter == 'all' %}admin-btn-gold{% else %}admin-btn-outline{% endif %}" style="padding: 0.55rem 1rem; font-size: 0.82rem;">
+      All Orders ({{ counts.all }})
+    </a>
+    <a href="{% url 'admin_orders' %}?status=pending{% if query %}&q={{ query }}{% endif %}"
+       class="admin-btn {% if status_filter == 'pending' %}admin-btn-gold{% else %}admin-btn-outline{% endif %}" style="padding: 0.55rem 1rem; font-size: 0.82rem;">
+      Pending ({{ counts.pending }})
+    </a>
+    <a href="{% url 'admin_orders' %}?status=processing{% if query %}&q={{ query }}{% endif %}"
+       class="admin-btn {% if status_filter == 'processing' %}admin-btn-gold{% else %}admin-btn-outline{% endif %}" style="padding: 0.55rem 1rem; font-size: 0.82rem;">
+      Processing ({{ counts.processing }})
+    </a>
+    <a href="{% url 'admin_orders' %}?status=shipped{% if query %}&q={{ query }}{% endif %}"
+       class="admin-btn {% if status_filter == 'shipped' %}admin-btn-gold{% else %}admin-btn-outline{% endif %}" style="padding: 0.55rem 1rem; font-size: 0.82rem;">
+      In Transit ({{ counts.shipped }})
+    </a>
+    <a href="{% url 'admin_orders' %}?status=delivered{% if query %}&q={{ query }}{% endif %}"
+       class="admin-btn {% if status_filter == 'delivered' %}admin-btn-gold{% else %}admin-btn-outline{% endif %}" style="padding: 0.55rem 1rem; font-size: 0.82rem;">
+      Delivered ({{ counts.delivered }})
+    </a>
+    <a href="{% url 'admin_orders' %}?status=cancelled{% if query %}&q={{ query }}{% endif %}"
+       class="admin-btn {% if status_filter == 'cancelled' %}admin-btn-gold{% else %}admin-btn-outline{% endif %}" style="padding: 0.55rem 1rem; font-size: 0.82rem;">
+      Cancelled ({{ counts.cancelled }})
+    </a>
+  </div>
+
+  <!-- Search Bar -->
+  <div class="admin-card" style="padding: 1rem 1.5rem;">
+    <form method="get" action="{% url 'admin_orders' %}" style="display: flex; gap: 1rem; align-items: center;">
+      <input type="hidden" name="status" value="{{ status_filter }}" />
+      <div style="flex: 1; position: relative;">
+        <input type="text"
+               name="q"
+               value="{{ query }}"
+               placeholder="Search by order number, customer name, phone, email, or city..."
+               style="width: 100%; background: rgba(6, 9, 14, 0.6); border: 1px solid var(--admin-border-subtle); border-radius: 8px; padding: 0.65rem 1rem 0.65rem 2.5rem; color: #FFFFFF; font-size: 0.88rem;" />
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="position: absolute; left: 0.85rem; top: 50%; transform: translateY(-50%); color: var(--admin-text-muted);">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </div>
+      <button type="submit" class="admin-btn admin-btn-outline">Search</button>
+      {% if query %}
+      <a href="{% url 'admin_orders' %}?status={{ status_filter }}" class="admin-btn admin-btn-outline" style="color: #F87171; border-color: rgba(239,68,68,0.3);">Clear</a>
+      {% endif %}
+    </form>
+  </div>
+
+  <!-- Orders Table -->
+  <div class="admin-card" style="padding: 0; overflow: hidden;">
+    {% if orders %}
+    <div style="overflow-x: auto;">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Order Ref</th>
+            <th>Date Placed</th>
+            <th>Client Info</th>
+            <th>Destination</th>
+            <th>Items</th>
+            <th>Total Settled</th>
+            <th>Payment</th>
+            <th>Fulfillment Status</th>
+            <th style="text-align: right;">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for order in orders %}
+          <tr>
+            <td>
+              <a href="{% url 'admin_order_detail' order.id %}" style="font-family: monospace; font-weight: 700; color: var(--admin-gold); text-decoration: none; font-size: 0.95rem;">
+                {{ order.order_number }}
+              </a>
+            </td>
+            <td style="font-size: 0.82rem; color: var(--admin-text-muted);">
+              {{ order.created_at|date:"M d, Y" }}
+              <div style="font-size: 0.72rem;">{{ order.created_at|date:"H:i A" }}</div>
+            </td>
+            <td>
+              <div style="font-weight: 600; color: #FFFFFF;">{{ order.full_name }}</div>
+              <div style="font-size: 0.75rem; color: var(--admin-text-muted);">{{ order.phone }}</div>
+            </td>
+            <td style="color: #CBD5E1; font-size: 0.85rem;">
+              {{ order.city }}
+              <div style="font-size: 0.75rem; color: var(--admin-text-muted);">{{ order.postal_code }}</div>
+            </td>
+            <td>
+              <span style="background: rgba(255,255,255,0.06); padding: 3px 8px; border-radius: 6px; font-size: 0.8rem; color: #CBD5E1;">
+                {{ order.items.count }} item{% if order.items.count != 1 %}s{% endif %}
+              </span>
+            </td>
+            <td style="font-weight: 700; color: #FFFFFF; font-size: 0.95rem;">
+              Rs {{ order.total_amount|floatformat:2 }}
+            </td>
+            <td>
+              <div style="font-size: 0.78rem; text-transform: uppercase; color: #CBD5E1;">
+                {{ order.get_payment_method_display }}
+              </div>
+              {% if order.is_paid %}
+              <span style="font-size: 0.7rem; color: #34D399; font-weight: 600;">&#10003; Paid</span>
+              {% else %}
+              <span style="font-size: 0.7rem; color: #FBBF24; font-weight: 600;">Unpaid (COD)</span>
+              {% endif %}
+            </td>
+            <td>
+              <span class="status-badge status-{{ order.status }}">
+                {{ order.get_status_display }}
+              </span>
+            </td>
+            <td style="text-align: right;">
+              <a href="{% url 'admin_order_detail' order.id %}" class="admin-btn admin-btn-outline" style="padding: 0.4rem 0.85rem; font-size: 0.78rem;">
+                Inspect Dossier &rarr;
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if orders.has_other_pages %}
+    <div style="display: flex; justify-content: center; gap: 0.5rem; padding: 1.25rem; border-top: 1px solid var(--admin-border-subtle);">
+      {% if orders.has_previous %}
+      <a href="?page={{ orders.previous_page_number }}{% if query %}&q={{ query }}{% endif %}&status={{ status_filter }}" class="admin-btn admin-btn-outline" style="padding: 0.4rem 0.85rem;">&larr; Prev</a>
+      {% endif %}
+      <span style="display: flex; align-items: center; padding: 0 1rem; font-size: 0.85rem; color: var(--admin-text-muted);">
+        Page {{ orders.number }} of {{ orders.paginator.num_pages }}
+      </span>
+      {% if orders.has_next %}
+      <a href="?page={{ orders.next_page_number }}{% if query %}&q={{ query }}{% endif %}&status={{ status_filter }}" class="admin-btn admin-btn-outline" style="padding: 0.4rem 0.85rem;">Next &rarr;</a>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div style="text-align: center; padding: 4rem 2rem; color: var(--admin-text-muted);">
+      No orders found under this status filter or query.
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

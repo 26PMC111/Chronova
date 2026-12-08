@@ -1,0 +1,486 @@
+{% extends "admin_panel/base_admin.html" %}
+{% load static %}
+
+{% block content %}
+<div style="max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: 2rem;">
+
+  <!-- Header Banner -->
+  <div class="admin-card" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div style="display: flex; align-items: center; gap: 1.25rem;">
+      <img src="{{ product.get_image_url }}" alt="{{ product.name }}" style="width: 64px; height: 64px; border-radius: 10px; object-fit: cover; border: 1px solid var(--admin-border);" />
+      <div>
+        <div style="font-size: 0.78rem; text-transform: uppercase; color: var(--admin-gold); letter-spacing: 0.1em; font-weight: 600;">Timepiece Configuration</div>
+        <h2 style="font-family: var(--font-serif); font-size: 1.5rem; color: #FFFFFF; margin: 0.2rem 0;">{{ product.name }}</h2>
+        <div style="font-size: 0.8rem; color: var(--admin-text-muted);">
+          Ref: {{ product.model_number|default:"CRN" }} &bull; Base Price: Rs {{ product.price|floatformat:2 }}
+        </div>
+      </div>
+    </div>
+    <div style="display: flex; gap: 0.75rem;">
+      <a href="{% url 'admin_watch_edit' product.id %}" class="admin-btn admin-btn-outline">Edit Watch Details</a>
+      <a href="{% url 'admin_watches' %}" class="admin-btn admin-btn-outline">&larr; Catalog</a>
+    </div>
+  </div>
+
+  <!-- Existing Variants Table -->
+  <div class="admin-card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+      <h3 style="font-family: var(--font-serif); font-size: 1.2rem; color: #FFFFFF; margin: 0;">
+        Active &amp; Configured Variants ({{ variants.count }})
+      </h3>
+    </div>
+
+    {% if variants %}
+    <div style="overflow-x: auto;">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Image</th>
+            <th>Variant Name</th>
+            <th>SKU</th>
+            <th>Dial Color</th>
+            <th>Strap Material</th>
+            <th>Extra Price</th>
+            <th>Effective Price</th>
+            <th>Stock</th>
+            <th>Status</th>
+            <th style="text-align: right;">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for var in variants %}
+          <tr>
+            <td>
+              <img src="{{ var.get_image_url }}" alt="{{ var.name }}" style="width: 44px; height: 44px; border-radius: 8px; object-fit: cover; border: 1px solid var(--admin-border-subtle);" />
+            </td>
+            <td style="font-weight: 600; color: #FFFFFF;">
+              {{ var.name }}
+            </td>
+            <td style="font-family: monospace; font-size: 0.8rem; color: var(--admin-text-muted);">
+              {{ var.sku }}
+            </td>
+            <td>
+              <span style="color: #CBD5E1;">{{ var.dial_color }}</span>
+            </td>
+            <td>
+              <span style="color: #CBD5E1;">{{ var.strap_type }}</span>
+            </td>
+            <td>
+              {% if var.additional_price > 0 %}
+              <span style="color: var(--admin-gold); font-weight: 600;">+ Rs {{ var.additional_price|floatformat:0 }}</span>
+              {% else %}
+              <span style="color: var(--admin-text-muted);">Included (0.00)</span>
+              {% endif %}
+            </td>
+            <td style="font-weight: 700; color: #FFFFFF;">
+              Rs {{ var.get_price|floatformat:2 }}
+            </td>
+            <td>
+              {% if var.stock > 0 %}
+              <span style="background: rgba(16,185,129,0.15); color: #34D399; padding: 2px 7px; border-radius: 4px; font-size: 0.75rem; font-weight: 600;">
+                {{ var.stock }} units
+              </span>
+              {% else %}
+              <span style="background: rgba(239,68,68,0.15); color: #F87171; padding: 2px 7px; border-radius: 4px; font-size: 0.75rem; font-weight: 600;">
+                0 units
+              </span>
+              {% endif %}
+            </td>
+            <td>
+              {% if var.is_available %}
+              <span style="display: inline-flex; align-items: center; gap: 0.35rem; color: #34D399; font-size: 0.75rem; font-weight: 600;">
+                <span style="width: 7px; height: 7px; border-radius: 50%; background: #34D399;"></span> Active
+              </span>
+              {% else %}
+              <span style="display: inline-flex; align-items: center; gap: 0.35rem; color: #F87171; font-size: 0.75rem; font-weight: 600;">
+                <span style="width: 7px; height: 7px; border-radius: 50%; background: #F87171;"></span> Blocked
+              </span>
+              {% endif %}
+            </td>
+            <td style="text-align: right;">
+              <div style="display: inline-flex; gap: 0.4rem; align-items: center;">
+                <!-- Edit Variant Button -->
+                <button type="button"
+                        class="admin-btn admin-btn-outline"
+                        style="padding: 0.35rem 0.65rem; font-size: 0.75rem;"
+                        onclick="openEditVariantModal({{ var.id }}, '{{ var.name|escapejs }}', '{{ var.sku|escapejs }}', '{{ var.dial_color|escapejs }}', '{{ var.strap_type|escapejs }}', '{{ var.additional_price }}', {{ var.stock }}, {{ var.is_available|lower }}, '{{ var.get_image_url|escapejs }}')">
+                  Edit
+                </button>
+
+                <!-- Block / Unblock Variant Form -->
+                <form method="post" action="{% url 'admin_variant_toggle_block' var.id %}" style="margin: 0; display: inline;"
+                      data-confirm="{% if var.is_available %}Block variant '{{ var.name|escapejs }}'? It will be hidden from client selection.{% else %}Unblock variant '{{ var.name|escapejs }}'? It will become available for clients.{% endif %}"
+                      data-confirm-title="{% if var.is_available %}Block Variant{% else %}Unblock Variant{% endif %}"
+                      data-confirm-btn="{% if var.is_available %}Block Variant{% else %}Unblock Variant{% endif %}"
+                      data-confirm-type="{% if var.is_available %}danger{% else %}gold{% endif %}">
+                  {% csrf_token %}
+                  {% if var.is_available %}
+                  <button type="submit" class="admin-btn admin-btn-outline" style="padding: 0.35rem 0.65rem; font-size: 0.75rem; border-color: rgba(245, 158, 11, 0.4); color: #FCD34D;" title="Block this variant from client selection">
+                    Block
+                  </button>
+                  {% else %}
+                  <button type="submit" class="admin-btn admin-btn-outline" style="padding: 0.35rem 0.65rem; font-size: 0.75rem; border-color: rgba(16, 185, 129, 0.4); color: #6EE7B7;" title="Unblock this variant for clients">
+                    Unblock
+                  </button>
+                  {% endif %}
+                </form>
+
+                <!-- Remove Variant Form -->
+                <form method="post" action="{% url 'admin_variant_delete' var.id %}" style="margin: 0; display: inline;"
+                      data-confirm="Are you sure you want to permanently remove variant '{{ var.name|escapejs }}' from {{ product.name|escapejs }}? This action cannot be undone."
+                      data-confirm-title="Remove Variant"
+                      data-confirm-btn="Remove Variant"
+                      data-confirm-type="danger">
+                  {% csrf_token %}
+                  <button type="submit" class="admin-btn admin-btn-danger" style="padding: 0.35rem 0.65rem; font-size: 0.75rem;">
+                    Remove
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 2.5rem; color: var(--admin-text-muted);">
+      No custom variants registered for this watch yet. Add a variant below.
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Add New Variant Form Card -->
+  <div class="admin-card">
+    <h3 style="font-family: var(--font-serif); font-size: 1.2rem; color: var(--admin-gold); margin-bottom: 1.25rem;">
+      + Add New Strap or Color Variant
+    </h3>
+
+    <form id="addVariantForm" method="post" enctype="multipart/form-data" action="{% url 'admin_watch_variants' product.id %}" novalidate
+          data-confirm="Add new variant to '{{ product.name|escapejs }}'?"
+          data-confirm-title="Add Timepiece Variant"
+          data-confirm-btn="Add Variant"
+          data-confirm-type="gold"
+          style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem;">
+      {% csrf_token %}
+
+      <div>
+        <label style="display: block; font-size: 0.8rem; font-weight: 600; color: #CBD5E1; margin-bottom: 0.4rem;">Variant Edition Name *</label>
+        <input type="text" name="name" maxlength="50" required placeholder="e.g. 904L Marine Steel Bracelet" style="width: 100%; background: rgba(6,9,14,0.6); border: 1px solid var(--admin-border-subtle); border-radius: 8px; padding: 0.65rem 0.9rem; color: #FFFFFF; font-size: 0.9rem;" />
+      </div>
+
+      <div>
+        <label style="display: block; font-size: 0.8rem; font-weight: 600; color: #CBD5E1; margin-bottom: 0.4rem;">SKU (Unique) *</label>
+        <input type="text" id="addVarSku" name="sku" maxlength="20" required placeholder="e.g. CRN-APX-SPORT" oninput="this.value = this.value.toUpperCase();" style="width: 100%; background: rgba(6,9,14,0.6); border: 1px solid var(--admin-border-subtle); border-radius: 8px; padding: 0.65rem 0.9rem; color: #FFFFFF; font-size: 0.9rem;" />
+        <small style="display: block; font-size: 0.72rem; color: var(--admin-text-muted); margin-top: 0.25rem;">Format: CRN-XXX-YYY (e.g. CRN-APX-SPORT)</small>
+      </div>
+
+      <div>
+        <label style="display: block; font-size: 0.8rem; font-weight: 600; color: #CBD5E1; margin-bottom: 0.4rem;">Dial Finish / Color *</label>
+        <input type="text" name="dial_color" maxlength="30" required placeholder="e.g. Silver Sunburst" style="width: 100%; background: rgba(6,9,14,0.6); border: 1px solid var(--admin-border-subtle); border-radius: 8px; padding: 0.65rem 0.9rem; color: #FFFFFF; font-size: 0.9rem;" />
+      </div>
+
+      <div>
+        <label style="display: block; font-size: 0.8rem; font-weight: 600; color: #CBD5E1; margin-bottom: 0.4rem;">Strap Material *</label>
+        <input type="text" name="strap_type" maxlength="30" required placeholder="e.g. Hand-Stitched Leather Strap" style="width: 100%; background: rgba(6,9,14,0.6); border: 1px solid var(--admin-border-subtle); border-radius: 8px; padding: 0.65rem 0.9rem; color: #FFFFFF; font-size: 0.9rem;" />
+      </div>
+
+      <div>
+        <label style="display: block; font-size: 0.8rem; font-weight: 600; color: #CBD5E1; margin-bottom: 0.4rem;">Additional Price (+ Rs)</label>
+        <input type="number" step="0.01" min="0" max="99999999.99" name="additional_price" value="0.00" style="width: 100%; background: rgba(6,9,14,0.6); border: 1px solid var(--admin-border-subtle); border-radius: 8px; padding: 0.65rem 0.9rem; color: #FFFFFF; font-size: 0.9rem;" />
+      </div>
+
+      <div>
+        <label style="display: block; font-size: 0.8rem; font-weight: 600; color: #CBD5E1; margin-bottom: 0.4rem;">Initial Stock Units</label>
+        <input type="number" name="stock" value="5" min="0" max="1000000" style="width: 100%; background: rgba(6,9,14,0.6); border: 1px solid var(--admin-border-subtle); border-radius: 8px; padding: 0.65rem 0.9rem; color: #FFFFFF; font-size: 0.9rem;" />
+      </div>
+
+      <div>
+        <label style="display: block; font-size: 0.8rem; font-weight: 600; color: #CBD5E1; margin-bottom: 0.4rem;">Variant Image (Optional)</label>
+        <input type="file" name="image" accept="image/*" style="width: 100%; background: rgba(6,9,14,0.6); border: 1px solid var(--admin-border-subtle); border-radius: 8px; padding: 0.55rem 0.8rem; color: #CBD5E1; font-size: 0.85rem;" />
+      </div>
+
+      <div style="grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; padding-top: 0.5rem;">
+        <label style="display: flex; align-items: center; gap: 0.6rem; cursor: pointer; color: #FFFFFF; font-size: 0.88rem;">
+          <input type="checkbox" name="is_available" checked style="accent-color: var(--admin-gold); width: 18px; height: 18px;" />
+          Available for selection by clients
+        </label>
+        <button type="submit" class="admin-btn admin-btn-gold" style="padding: 0.65rem 1.75rem;">
+          + Add Variant
+        </button>
+      </div>
+
+    </form>
+  </div>
+
+</div>
+
+<!-- Edit Variant Modal -->
+<div id="editVariantModal" class="admin-confirm-overlay" style="display: none;" aria-hidden="true" role="dialog" aria-modal="true">
+  <div class="admin-confirm-backdrop" onclick="closeEditVariantModal()"></div>
+  <div class="admin-confirm-dialog" style="max-width: 540px;">
+    <div class="admin-confirm-header">
+      <div class="admin-confirm-icon-box gold">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+        </svg>
+      </div>
+      <div>
+        <div class="admin-confirm-badge">CHRONOVA CONFIGURATION</div>
+        <h3 class="admin-confirm-title">Edit Timepiece Variant</h3>
+      </div>
+      <button type="button" class="admin-confirm-close-btn" onclick="closeEditVariantModal()" title="Close">&times;</button>
+    </div>
+
+    <form id="editVariantForm" method="post" enctype="multipart/form-data" action="" novalidate
+          data-confirm="Save updated specifications for this variant?"
+          data-confirm-title="Update Variant"
+          data-confirm-btn="Save Changes"
+          data-confirm-type="gold"
+          style="padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem;">
+      {% csrf_token %}
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+        <div style="grid-column: 1 / -1;">
+          <label style="display: block; font-size: 0.8rem; font-weight: 600; color: #CBD5E1; margin-bottom: 0.35rem;">Variant Name *</label>
+          <input type="text" id="editVarName" name="name" maxlength="50" required style="width: 100%; background: rgba(6,9,14,0.7); border: 1px solid var(--admin-border-subtle); border-radius: 8px; padding: 0.6rem 0.8rem; color: #FFFFFF; font-size: 0.88rem;" />
+        </div>
+
+        <div>
+          <label style="display: block; font-size: 0.8rem; font-weight: 600; color: #CBD5E1; margin-bottom: 0.35rem;">SKU (Unique) *</label>
+          <input type="text" id="editVarSku" name="sku" maxlength="20" required placeholder="e.g. CRN-APX-SPORT" oninput="this.value = this.value.toUpperCase();" style="width: 100%; background: rgba(6,9,14,0.7); border: 1px solid var(--admin-border-subtle); border-radius: 8px; padding: 0.6rem 0.8rem; color: #FFFFFF; font-size: 0.88rem;" />
+          <small style="display: block; font-size: 0.72rem; color: var(--admin-text-muted); margin-top: 0.25rem;">Format: CRN-XXX-YYY (e.g. CRN-APX-SPORT)</small>
+        </div>
+
+        <div>
+          <label style="display: block; font-size: 0.8rem; font-weight: 600; color: #CBD5E1; margin-bottom: 0.35rem;">Dial Color *</label>
+          <input type="text" id="editVarDial" name="dial_color" maxlength="30" required style="width: 100%; background: rgba(6,9,14,0.7); border: 1px solid var(--admin-border-subtle); border-radius: 8px; padding: 0.6rem 0.8rem; color: #FFFFFF; font-size: 0.88rem;" />
+        </div>
+
+        <div>
+          <label style="display: block; font-size: 0.8rem; font-weight: 600; color: #CBD5E1; margin-bottom: 0.35rem;">Strap Material *</label>
+          <input type="text" id="editVarStrap" name="strap_type" maxlength="30" required style="width: 100%; background: rgba(6,9,14,0.7); border: 1px solid var(--admin-border-subtle); border-radius: 8px; padding: 0.6rem 0.8rem; color: #FFFFFF; font-size: 0.88rem;" />
+        </div>
+
+        <div>
+          <label style="display: block; font-size: 0.8rem; font-weight: 600; color: #CBD5E1; margin-bottom: 0.35rem;">Additional Price (+ Rs)</label>
+          <input type="number" step="0.01" min="0" max="99999999.99" id="editVarPrice" name="additional_price" style="width: 100%; background: rgba(6,9,14,0.7); border: 1px solid var(--admin-border-subtle); border-radius: 8px; padding: 0.6rem 0.8rem; color: #FFFFFF; font-size: 0.88rem;" />
+        </div>
+
+        <div style="grid-column: 1 / -1;">
+          <label style="display: block; font-size: 0.8rem; font-weight: 600; color: #CBD5E1; margin-bottom: 0.35rem;">Stock Units</label>
+          <input type="number" id="editVarStock" name="stock" min="0" max="1000000" style="width: 100%; background: rgba(6,9,14,0.7); border: 1px solid var(--admin-border-subtle); border-radius: 8px; padding: 0.6rem 0.8rem; color: #FFFFFF; font-size: 0.88rem;" />
+        </div>
+
+        <div style="grid-column: 1 / -1;">
+          <label style="display: block; font-size: 0.8rem; font-weight: 600; color: #CBD5E1; margin-bottom: 0.35rem;">Variant Image (Optional)</label>
+          <div style="display: flex; align-items: center; gap: 0.85rem;">
+            <img id="editVarImgPreview" src="" alt="" style="width: 44px; height: 44px; border-radius: 8px; object-fit: cover; border: 1px solid var(--admin-border-subtle); display: none;" />
+            <input type="file" name="image" accept="image/*" style="flex: 1; background: rgba(6,9,14,0.7); border: 1px solid var(--admin-border-subtle); border-radius: 8px; padding: 0.55rem 0.8rem; color: #CBD5E1; font-size: 0.85rem;" />
+          </div>
+        </div>
+
+        <div style="grid-column: 1 / -1; padding-top: 0.25rem;">
+          <label style="display: flex; align-items: center; gap: 0.6rem; cursor: pointer; color: #FFFFFF; font-size: 0.88rem;">
+            <input type="checkbox" id="editVarAvailable" name="is_available" style="accent-color: var(--admin-gold); width: 18px; height: 18px;" />
+            Available for client selection in store
+          </label>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 0.75rem; padding-top: 0.75rem; border-top: 1px solid rgba(255,255,255,0.06); margin-top: 0.5rem;">
+        <button type="button" class="admin-btn admin-btn-outline" onclick="closeEditVariantModal()">
+          Cancel
+        </button>
+        <button type="submit" class="admin-btn admin-btn-gold">
+          Save Changes
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  const existingSkus = {{ existing_skus_json|default:"[]"|safe }};
+  let currentEditingSku = '';
+
+  const SKU_REGEX = /^CRN-[A-Z0-9]+(-[A-Z0-9]+)+$/;
+
+  function applyCustomError(input, msg) {
+    if (!input) return;
+    if (typeof window.chronovaSetError === 'function') {
+      window.chronovaSetError(input, msg);
+    } else {
+      input.classList.remove('chronova-invalid-input');
+      void input.offsetWidth;
+      input.classList.add('chronova-invalid-input');
+      let errBadge = input.parentElement ? input.parentElement.querySelector('.chronova-field-error') : null;
+      if (!errBadge) {
+        errBadge = document.createElement('div');
+        errBadge.className = 'chronova-field-error';
+        input.parentNode.appendChild(errBadge);
+      }
+      errBadge.textContent = msg;
+    }
+  }
+
+  function clearCustomError(input) {
+    if (!input) return;
+    if (typeof window.chronovaClearError === 'function') {
+      window.chronovaClearError(input);
+    } else {
+      input.classList.remove('chronova-invalid-input');
+      const errBadge = input.parentElement ? input.parentElement.querySelector('.chronova-field-error') : null;
+      if (errBadge) errBadge.remove();
+    }
+  }
+
+  function showCustomToast(msg) {
+    if (typeof window.chronovaShowToast === 'function') {
+      window.chronovaShowToast(msg);
+    }
+  }
+
+  function validateSkuInput(input, originalSku = '', notify = false) {
+    if (!input) return true;
+    const rawVal = input.value.trim().toUpperCase();
+    input.value = rawVal;
+
+    if (!rawVal) {
+      applyCustomError(input, 'Variant SKU is required.');
+      if (notify) showCustomToast('Variant SKU is required.');
+      return false;
+    }
+    if (rawVal.length > 20) {
+      applyCustomError(input, 'Variant SKU cannot exceed 20 characters.');
+      if (notify) showCustomToast('Variant SKU cannot exceed 20 characters.');
+      return false;
+    }
+    if (!SKU_REGEX.test(rawVal)) {
+      applyCustomError(input, 'SKU must follow pattern CRN-XXX-YYY (e.g. CRN-APX-SPORT).');
+      if (notify) showCustomToast('SKU must follow pattern CRN-XXX-YYY (e.g. CRN-APX-SPORT).');
+      return false;
+    }
+    const isDuplicate = existingSkus.some(s => s === rawVal && s !== originalSku.toUpperCase());
+    if (isDuplicate) {
+      applyCustomError(input, 'SKU "' + rawVal + '" already exists. SKU must be unique.');
+      if (notify) showCustomToast('SKU "' + rawVal + '" already exists. SKU must be unique.');
+      return false;
+    }
+
+    clearCustomError(input);
+    return true;
+  }
+
+  function openEditVariantModal(id, name, sku, dial, strap, price, stock, isAvailable, imgUrl) {
+    const modal = document.getElementById('editVariantModal');
+    const form = document.getElementById('editVariantForm');
+    if (!modal || !form) return;
+
+    form.action = '/portal/variants/' + id + '/edit/';
+    document.getElementById('editVarName').value = name || '';
+
+    currentEditingSku = (sku || '').trim().toUpperCase();
+    const editSkuInput = document.getElementById('editVarSku');
+    editSkuInput.value = currentEditingSku;
+    clearCustomError(editSkuInput);
+
+    document.getElementById('editVarDial').value = dial || '';
+    document.getElementById('editVarStrap').value = strap || '';
+    document.getElementById('editVarPrice').value = price || '0.00';
+    document.getElementById('editVarStock').value = stock !== undefined ? stock : 5;
+    document.getElementById('editVarAvailable').checked = !!isAvailable;
+
+    const imgPreview = document.getElementById('editVarImgPreview');
+    if (imgPreview) {
+      if (imgUrl) {
+        imgPreview.src = imgUrl;
+        imgPreview.style.display = 'block';
+      } else {
+        imgPreview.src = '';
+        imgPreview.style.display = 'none';
+      }
+    }
+
+    modal.style.display = 'flex';
+    modal.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeEditVariantModal() {
+    const modal = document.getElementById('editVariantModal');
+    if (modal) {
+      modal.style.display = 'none';
+      modal.setAttribute('aria-hidden', 'true');
+      const editSkuInput = document.getElementById('editVarSku');
+      clearCustomError(editSkuInput);
+      const imgPreview = document.getElementById('editVarImgPreview');
+      if (imgPreview) {
+        imgPreview.src = '';
+        imgPreview.style.display = 'none';
+      }
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    // Real-time input and blur validation for Add Variant form
+    const addSkuInput = document.getElementById('addVarSku');
+    if (addSkuInput) {
+      addSkuInput.addEventListener('input', function() {
+        const val = this.value.trim().toUpperCase();
+        if (SKU_REGEX.test(val) && !existingSkus.includes(val)) {
+          clearCustomError(this);
+        }
+      });
+      addSkuInput.addEventListener('blur', function() {
+        validateSkuInput(this, '', false);
+      });
+    }
+
+    // Real-time input and blur validation for Edit Variant form
+    const editSkuInput = document.getElementById('editVarSku');
+    if (editSkuInput) {
+      editSkuInput.addEventListener('input', function() {
+        const val = this.value.trim().toUpperCase();
+        const isDuplicate = existingSkus.some(s => s === val && s !== currentEditingSku);
+        if (SKU_REGEX.test(val) && !isDuplicate) {
+          clearCustomError(this);
+        }
+      });
+      editSkuInput.addEventListener('blur', function() {
+        validateSkuInput(this, currentEditingSku, false);
+      });
+    }
+
+    // Intercept Add Variant form submit in capture phase
+    const addForm = document.getElementById('addVariantForm');
+    if (addForm) {
+      addForm.addEventListener('submit', function(e) {
+        const valid = validateSkuInput(addSkuInput, '', true);
+        if (!valid) {
+          e.preventDefault();
+          e.stopPropagation();
+          e.stopImmediatePropagation();
+          addSkuInput.focus();
+          return false;
+        }
+      }, true);
+    }
+
+    // Intercept Edit Variant form submit in capture phase
+    const editForm = document.getElementById('editVariantForm');
+    if (editForm) {
+      editForm.addEventListener('submit', function(e) {
+        const valid = validateSkuInput(editSkuInput, currentEditingSku, true);
+        if (!valid) {
+          e.preventDefault();
+          e.stopPropagation();
+          e.stopImmediatePropagation();
+          editSkuInput.focus();
+          return false;
+        }
+      }, true);
+    }
+  });
+</script>
+{% endblock %}

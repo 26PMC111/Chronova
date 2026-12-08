@@ -1,0 +1,811 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Client Certificate &amp; Tax Invoice #{{ order.order_number }} | Chronova</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'css/store.css' %}?v=12" />
+  <style>
+    /* Standard Clean Invoice Layout */
+    .invoice-wrapper {
+      max-width: 820px;
+      margin: 2rem auto 3.5rem;
+      padding: 0 1.25rem;
+    }
+
+    .invoice-card {
+      background: #0B0F15;
+      border: 1px solid rgba(229, 193, 88, 0.28);
+      border-radius: 12px;
+      padding: 2.25rem 2.5rem;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.6);
+      position: relative;
+    }
+
+    /* Top Bar of Invoice */
+    .invoice-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 1.5rem;
+      margin-bottom: 1.5rem;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .invoice-brand-title {
+      font-family: var(--font-sans);
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .invoice-brand-sub {
+      font-size: 0.76rem;
+      color: #8591A0;
+      letter-spacing: 0.08em;
+      margin-top: 0.35rem;
+      text-transform: uppercase;
+    }
+
+    .invoice-meta-right {
+      text-align: right;
+    }
+
+    .invoice-badge-type {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: #E5C158;
+      background: rgba(229, 193, 88, 0.1);
+      border: 1px solid rgba(229, 193, 88, 0.3);
+      padding: 0.25rem 0.65rem;
+      border-radius: 4px;
+      margin-bottom: 0.4rem;
+    }
+
+    .invoice-no {
+      font-family: monospace;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #FFFFFF;
+    }
+
+    .invoice-date {
+      font-size: 0.8rem;
+      color: #8591A0;
+      margin-top: 0.25rem;
+    }
+
+    /* Slim Confirmation Notification Strip */
+    .confirm-notice-strip {
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      border-radius: 8px;
+      padding: 0.85rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+      flex-wrap: wrap;
+    }
+
+    .confirm-notice-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      color: #D1FAE5;
+      font-size: 0.92rem;
+    }
+
+    .confirm-notice-icon {
+      width: 20px;
+      height: 20px;
+      color: #10B981;
+      flex-shrink: 0;
+    }
+
+    .btn-print-receipt {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #FFFFFF;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.45rem 0.95rem;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+
+    .btn-print-receipt:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: #E5C158;
+      color: #E5C158;
+    }
+
+    /* 2-Column Info Grid: Customer Details & Order Details */
+    .bill-info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      background: rgba(6, 9, 14, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 8px;
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .bill-col-title {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #E5C158;
+      font-weight: 600;
+      margin-bottom: 0.65rem;
+    }
+
+    .bill-meta-line {
+      font-size: 0.88rem;
+      color: #CBD5E1;
+      line-height: 1.5;
+      margin-bottom: 0.35rem;
+    }
+
+    .bill-meta-line strong {
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .status-tag-pill {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .status-tag-paid {
+      background: rgba(16, 185, 129, 0.12);
+      color: #34D399;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .status-tag-pending {
+      background: rgba(245, 158, 11, 0.12);
+      color: #FBBF24;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    /* Standard Table */
+    .bill-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 1.5rem;
+    }
+
+    .bill-table th {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #8591A0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 0.75rem 0.5rem;
+      font-weight: 600;
+    }
+
+    .bill-table td {
+      padding: 0.85rem 0.5rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 0.9rem;
+      color: #CBD5E1;
+      vertical-align: middle;
+    }
+
+    .item-watch-title {
+      font-weight: 600;
+      color: #FFFFFF;
+      font-size: 0.94rem;
+    }
+
+.item-variant-tag {
+      display: inline-block;
+      background: rgba(229, 193, 88, 0.1);
+      border: 1px solid rgba(229, 193, 88, 0.25);
+      border-radius: 3px;
+      padding: 1px 6px;
+      font-size: 0.72rem;
+      color: #E5C158;
+      margin-left: 0.4rem;
+      font-weight: 500;
+    }
+
+    .item-model-code {
+      font-family: monospace;
+      font-size: 0.78rem;
+      color: #718096;
+      margin-top: 2px;
+    }
+
+    /* Calculation Totals Section */
+    .bill-totals-box {
+      margin-left: auto;
+      max-width: 340px;
+      padding: 1rem 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 1.75rem;
+    }
+
+    .bill-total-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      color: #8591A0;
+      margin-bottom: 0.5rem;
+    }
+
+    .bill-total-row strong {
+      color: #FFFFFF;
+    }
+
+    .bill-total-row.grand-total {
+      font-size: 1.15rem;
+      color: #FFFFFF;
+      font-weight: 700;
+      border-top: 1px solid rgba(255, 255, 255, 0.15);
+      padding-top: 0.75rem;
+      margin-top: 0.75rem;
+    }
+
+    .bill-total-row.grand-total .total-price-val {
+      color: #E5C158;
+    }
+
+    /* Compact Tracking Timeline */
+    .compact-timeline-box {
+      background: rgba(6, 9, 14, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 8px;
+      padding: 1.15rem 1.5rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .compact-timeline-header {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #E5C158;
+      font-weight: 600;
+      margin-bottom: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .compact-timeline-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.85rem;
+      padding: 0.5rem 0;
+      position: relative;
+    }
+
+    .compact-timeline-item:not(:last-child) {
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.06);
+    }
+
+    .timeline-mini-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #10B981;
+      color: #06090E;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .timeline-mini-text {
+      flex: 1;
+      font-size: 0.85rem;
+      color: #CBD5E1;
+    }
+
+    .timeline-mini-title {
+      font-weight: 600;
+      color: #FFFFFF;
+    }
+
+    .timeline-mini-meta {
+      font-size: 0.75rem;
+      color: #718096;
+      margin-top: 1px;
+    }
+
+    /* Bottom Action Buttons */
+    .invoice-actions-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 1.5rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .invoice-footer-note {
+      font-size: 0.75rem;
+      color: #64748B;
+      line-height: 1.4;
+    }
+
+    .invoice-btns-group {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    .btn-action-orders {
+      background: #941B23;
+      border: 1px solid #B0232C;
+      color: #FFFFFF;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 0.65rem 1.25rem;
+      border-radius: 6px;
+      text-decoration: none;
+      transition: background 0.2s ease;
+    }
+
+    .btn-action-orders:hover {
+      background: #A82029;
+    }
+
+    .btn-action-shop {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #CBD5E1;
+      font-size: 0.85rem;
+      font-weight: 500;
+      padding: 0.65rem 1.25rem;
+      border-radius: 6px;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .btn-action-shop:hover {
+      border-color: #FFFFFF;
+      color: #FFFFFF;
+    }
+
+    /* Responsive Adjustments */
+    @media (max-width: 640px) {
+      .invoice-card {
+        padding: 1.5rem 1.25rem;
+      }
+      .bill-info-grid {
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
+      }
+      .invoice-meta-right {
+        text-align: left;
+      }
+      .invoice-actions-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .invoice-btns-group {
+        flex-direction: column;
+      }
+      .btn-action-orders, .btn-action-shop {
+        text-align: center;
+      }
+    }
+
+    /* Clean Print Styles (Standard White Paper Bill) */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        color: #000000 !important;
+      }
+      .store-header, .invoice-actions-row, .btn-print-receipt {
+        display: none !important;
+      }
+      .invoice-wrapper {
+        margin: 0 !important;
+        max-width: 100% !important;
+        padding: 0 !important;
+      }
+      .invoice-card {
+        border: 1px solid #CCCCCC !important;
+        background: #FFFFFF !important;
+        box-shadow: none !important;
+        padding: 1.5rem !important;
+        color: #000000 !important;
+      }
+      .invoice-brand-title, .invoice-no, .item-watch-title, .bill-total-row strong, .bill-total-row.grand-total, .timeline-mini-title {
+        color: #000000 !important;
+      }
+      .invoice-brand-sub, .invoice-date, .bill-meta-line, .bill-table th, .bill-table td, .bill-total-row, .timeline-mini-text, .timeline-mini-meta {
+        color: #444444 !important;
+      }
+      .bill-table th {
+        border-bottom: 2px solid #333333 !important;
+      }
+      .bill-table td {
+        border-bottom: 1px solid #E5E5E5 !important;
+      }
+      .confirm-notice-strip {
+        background: #F3F4F6 !important;
+        border: 1px solid #D1D5DB !important;
+        color: #111827 !important;
+      }
+      .confirm-notice-left {
+        color: #111827 !important;
+      }
+      .bill-info-grid, .compact-timeline-box {
+        background: #FAFAFA !important;
+        border: 1px solid #E5E5E5 !important;
+      }
+      .status-tag-paid {
+        background: #DCFCE7 !important;
+        color: #15803D !important;
+        border: 1px solid #86EFAC !important;
+      }
+  .item-variant-tag {
+        background: #FEF3C7 !important;
+        color: #92400E !important;
+        border: 1px solid #FCD34D !important;
+      }
+      .bill-total-row.grand-total .total-price-val {
+        color: #000000 !important;
+      }
+    }
+  </style>
+</head>
+<body class="store-body">
+  {% include 'includes/flash_messages.html' %}
+
+  <!-- Top Navigation Header -->
+  <header class="store-header">
+    <div class="nav-container">
+      <a href="{% url 'home' %}" class="nav-brand">
+        <div class="brand-icon-c"></div>
+        <span class="brand-text">CHRONOVA</span>
+      </a>
+      <div class="nav-actions">
+        <a href="{% url 'my_orders' %}" class="btn-nav-login">My Orders</a>
+        <a href="{% url 'profile' %}" class="btn-nav-login">Profile</a>
+        <a href="{% url 'home' %}#catalog" class="btn-nav-register">&larr; Back to Shop</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="invoice-wrapper">
+    <div class="invoice-card">
+
+      <!-- Top Header Row -->
+      <div class="invoice-header-row">
+        <div>
+          <div class="invoice-brand-title">
+            <span style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #E5C158;"></span>
+            CHRONOVA
+          </div>
+          <div class="invoice-brand-sub">Official Client Authenticity Certificate &amp; Tax Invoice</div>
+        </div>
+
+        <div class="invoice-meta-right">
+          <div class="invoice-badge-type">Certificate of Authenticity</div>
+          <div class="invoice-no">#{{ order.order_number }}</div>
+          <div class="invoice-date">Date: {{ order.created_at|date:"d M Y, h:i A" }}</div>
+        </div>
+      </div>
+
+      <!-- Compact Confirmation Strip -->
+      <div class="confirm-notice-strip" {% if order.status == 'cancelled' %}style="background: rgba(239, 68, 68, 0.08); border-color: rgba(239, 68, 68, 0.25);"{% endif %}>
+        <div class="confirm-notice-left" {% if order.status == 'cancelled' %}style="color: #FCA5A5;"{% endif %}>
+          {% if order.status == 'cancelled' %}
+          <span style="font-size: 1.25rem;">&#10005;</span>
+          <div>
+            <strong>Order Cancelled.</strong> This order (#{{ order.order_number }}) has been cancelled and will not be dispatched.
+          </div>
+          {% else %}
+          <svg class="confirm-notice-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+          </svg>
+          <div>
+            <strong>Thank you, {{ order.full_name }}!</strong> Your order has been placed and is being prepared for delivery.
+          </div>
+          {% endif %}
+        </div>
+        <button type="button" class="btn-print-receipt" onclick="window.print();" title="Print or save this invoice">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+          <span>Print Certificate &amp; Receipt</span>
+        </button>
+      </div>
+
+      <!-- Official Client Certificate of Authenticity Banner -->
+      <div style="background: linear-gradient(135deg, rgba(229, 193, 88, 0.12), rgba(229, 193, 88, 0.03)); border: 1px solid rgba(229, 193, 88, 0.4); border-radius: 8px; padding: 1.15rem 1.35rem; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1.25rem;">
+        <div style="display: flex; align-items: center; gap: 1rem;">
+          <div style="width: 44px; height: 44px; border-radius: 50%; background: rgba(229, 193, 88, 0.18); border: 1.5px solid #E5C158; display: flex; align-items: center; justify-content: center; color: #E5C158; font-size: 1.3rem; flex-shrink: 0; box-shadow: 0 0 15px rgba(229, 193, 88, 0.2);">
+            &#10022;
+          </div>
+          <div>
+            <div style="font-family: var(--font-serif, 'Playfair Display', serif); font-size: 1.05rem; font-weight: 700; color: #E5C158; letter-spacing: 0.04em;">
+              CHRONOVA CLIENT CERTIFICATE OF AUTHENTICITY
+            </div>
+            <div style="font-size: 0.82rem; color: #CBD5E1; margin-top: 0.25rem; line-height: 1.45;">
+              Certified genuine Haute Horlogerie timepiece commissioned under order <strong>#{{ order.order_number }}</strong>. Hand-inspected and backed by the Chronova International Manufacturer Warranty.
+            </div>
+          </div>
+        </div>
+        <div style="text-align: right; flex-shrink: 0;">
+          <div style="display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.85rem; background: rgba(16, 185, 129, 0.18); border: 1px solid rgba(16, 185, 129, 0.45); border-radius: 20px; color: #34D399; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.03em;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            CERTIFIED AUTHENTIC
+          </div>
+          <div style="font-size: 0.72rem; color: #94A3B8; margin-top: 0.3rem;">Dossier Ref: CHR-CERT-{{ order.order_number }}</div>
+        </div>
+      </div>
+
+      <!-- 2-Column Info Grid: Customer Details & Order Details -->
+      <div class="bill-info-grid">
+        <!-- Column 1: Billed / Delivered To -->
+        <div>
+          <div class="bill-col-title">Billed &amp; Delivered To</div>
+          <div class="bill-meta-line"><strong>{{ order.full_name }}</strong></div>
+          <div class="bill-meta-line">{{ order.shipping_address }}</div>
+          <div class="bill-meta-line">{{ order.city }}{% if order.postal_code %} - {{ order.postal_code }}{% endif %}</div>
+          <div class="bill-meta-line" style="margin-top: 0.5rem; color: #94A3B8;">
+            <span>Phone: {{ order.phone }}</span>
+            {% if order.email %} &bull; <span>Email: {{ order.email }}</span>{% endif %}
+          </div>
+        </div>
+
+        <!-- Column 2: Payment & Dispatch Details -->
+        <div>
+          <div class="bill-col-title">Payment &amp; Dispatch Details</div>
+          <div class="bill-meta-line">
+            <span>Payment Method:</span>
+            <strong>{{ order.get_payment_method_display }}</strong>
+          </div>
+          <div class="bill-meta-line">
+            <span>Payment Status:</span>
+            {% if order.is_paid %}
+              <span class="status-tag-pill status-tag-paid">&#10003; Paid</span>
+            {% else %}
+              <span class="status-tag-pill status-tag-pending">Payable on Delivery</span>
+            {% endif %}
+          </div>
+          <div class="bill-meta-line">
+            <span>Order Status:</span>
+            <strong style="color: {% if order.status == 'cancelled' %}#F87171{% elif order.status == 'shipped' %}#38BDF8{% elif order.status == 'delivered' %}#6EE7B7{% else %}#E5C158{% endif %};">{{ order.get_status_display }}</strong>
+          </div>
+          <div class="bill-meta-line" style="margin-top: 0.5rem; color: #94A3B8;">
+            <span>Delivery:</span> Complimentary Insured Courier (3-5 Days)
+          </div>
+        </div>
+      </div>
+
+      <!-- Standard Itemized Bill Table -->
+      <table class="bill-table">
+        <thead>
+          <tr>
+            <th style="width: 36px; text-align: center;">#</th>
+            <th style="text-align: left;">Watch &amp; Description</th>
+            <th style="text-align: left;">Model Code</th>
+            <th style="width: 55px; text-align: center;">Qty</th>
+            <th style="width: 120px; text-align: right;">Unit Price</th>
+            <th style="width: 130px; text-align: right;">Total Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in order.items.all %}
+          <tr>
+            <td style="text-align: center; color: #8591A0; font-size: 0.82rem;">{{ forloop.counter }}</td>
+            <td>
+              <div class="item-watch-title">
+                {{ item.product_name }}
+                {% if item.variant_name %}
+                <span class="item-variant-tag">{{ item.variant_name }}</span>
+                {% endif %}
+              </div>
+            </td>
+            <td>
+              <div class="item-model-code">{{ item.model_number|default:"CRN-HOROLOGY" }}</div>
+            </td>
+            <td style="text-align: center; font-weight: 600; color: #FFFFFF;">{{ item.quantity }}</td>
+            <td style="text-align: right; color: #CBD5E1;">Rs {{ item.price|floatformat:2 }}</td>
+            <td style="text-align: right; font-weight: 600; color: #E5C158;">Rs {{ item.subtotal|floatformat:2 }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <!-- Financial Calculation / Totals Block -->
+      <div class="bill-totals-box">
+        <div class="bill-total-row">
+          <span>Items Subtotal:</span>
+          <strong>Rs {{ order.subtotal_amount|floatformat:2 }}</strong>
+        </div>
+
+        {% if order.coupon_code or order.savings_amount > 0 %}
+        <div class="bill-total-row" style="color: #34D399; font-weight: 600;">
+          <span style="display: flex; align-items: center; gap: 0.4rem;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+              <line x1="7" y1="7" x2="7.01" y2="7"></line>
+            </svg>
+            {% if order.coupon_code %}
+              Coupon ({{ order.coupon_code }} - {{ order.savings_percentage|floatformat:0 }}% OFF):
+            {% else %}
+              Coupon Discount ({{ order.savings_percentage|floatformat:0 }}% OFF):
+            {% endif %}
+          </span>
+          <strong style="color: #34D399;">- Rs {{ order.savings_amount|floatformat:2 }}</strong>
+        </div>
+        {% endif %}
+
+        <div class="bill-total-row">
+          <span>Insured Shipping &amp; Handling:</span>
+          <strong style="color: #10B981;">FREE</strong>
+        </div>
+        <div class="bill-total-row">
+          <span>GST (Goods &amp; Services Tax):</span>
+          <span style="color: #94A3B8;">Included in Price</span>
+        </div>
+        <div class="bill-total-row grand-total">
+          <span>Total Settled (Net):</span>
+          <span class="total-price-val">Rs {{ order.total_amount|floatformat:2 }}</span>
+        </div>
+      </div>
+
+      <!-- Compact Tracking Timeline (if updates exist) -->
+      {% if order.tracking_history.all %}
+      <div class="compact-timeline-box">
+        <div class="compact-timeline-header">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+          <span>Order Dispatch &amp; Tracking Log</span>
+        </div>
+        <div>
+          {% for milestone in order.tracking_history.all %}
+          <div class="compact-timeline-item">
+            <div class="timeline-mini-dot">&#10003;</div>
+            <div class="timeline-mini-text">
+              <span class="timeline-mini-title">{{ milestone.title }}</span>
+              {% if milestone.description %}
+              <span> &bull; {{ milestone.description }}</span>
+              {% endif %}
+              <div class="timeline-mini-meta">{{ milestone.timestamp|date:"d M Y, H:i" }} &bull; {{ milestone.location }}</div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Bottom Actions & Authentic Invoice Note -->
+      <div class="invoice-actions-row">
+        <div class="invoice-footer-note">
+          Computer-generated official tax invoice &bull; Chronova Watches<br>
+          For customer support: support@chronovawatches.com
+        </div>
+
+        <div class="invoice-btns-group">
+          {% if order.status == 'pending' or order.status == 'processing' %}
+          <form method="post" action="{% url 'cancel_order' order.order_number %}" style="display: inline; margin: 0;">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{% url 'order_confirmation' order.order_number %}" />
+            <button type="button" onclick="openOrderCancelModal('{{ order.order_number }}', this.form)" class="btn-action-orders" style="background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); color: #FCA5A5; cursor: pointer;">
+              &#10005; Cancel Order
+            </button>
+          </form>
+          {% endif %}
+          <a href="{% url 'my_orders' %}" class="btn-action-orders">View All Orders &rarr;</a>
+          <a href="{% url 'home' %}#catalog" class="btn-action-shop">Continue Shopping</a>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    // Browser history replacement: Prevents back button from reloading completed checkout form
+    if (window.history && window.history.replaceState) {
+      window.history.replaceState(null, document.title, window.location.href);
+    }
+
+    // Custom Order Cancellation Modal Controller
+    let pendingCancelOrderForm = null;
+    function openOrderCancelModal(orderNumber, formEl) {
+      pendingCancelOrderForm = formEl;
+      const msgEl = document.getElementById('orderCancelModalMessage');
+      if (msgEl) {
+        msgEl.innerHTML = `Are you sure you want to cancel commission <strong style="color: #E5C158;">#${orderNumber}</strong>? This action will halt fulfillment and cannot be undone.`;
+      }
+      const modal = document.getElementById('orderCancelConfirmModal');
+      if (modal) modal.style.display = 'flex';
+    }
+
+    function closeOrderCancelModal() {
+      const modal = document.getElementById('orderCancelConfirmModal');
+      if (modal) modal.style.display = 'none';
+      pendingCancelOrderForm = null;
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const confirmBtn = document.getElementById('confirmOrderCancelModalBtn');
+      if (confirmBtn) {
+        confirmBtn.addEventListener('click', function() {
+          if (pendingCancelOrderForm) {
+            pendingCancelOrderForm.submit();
+          }
+        });
+      }
+    });
+  </script>
+
+  <!-- Custom Confirmation Modal for Order Cancellation -->
+  <div id="orderCancelConfirmModal" style="display: none; position: fixed; inset: 0; z-index: 999999; align-items: center; justify-content: center; padding: 1.25rem;">
+    <div style="position: absolute; inset: 0; background: rgba(3,7,14,0.85); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);" onclick="closeOrderCancelModal()"></div>
+    <div style="position: relative; width: 100%; max-width: 450px; background: linear-gradient(180deg, #0e1522 0%, #080d16 100%); border: 1px solid rgba(239,68,68,0.35); border-radius: 14px; box-shadow: 0 25px 60px rgba(0,0,0,0.85), 0 0 20px rgba(239,68,68,0.15); overflow: hidden; z-index: 2; padding: 1.75rem;">
+      <div style="display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 1.2rem;">
+        <div style="display: flex; align-items: center; gap: 0.85rem;">
+          <div style="width: 42px; height: 42px; border-radius: 10px; background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.4); display: flex; align-items: center; justify-content: center; color: #F87171; flex-shrink: 0; box-shadow: 0 0 12px rgba(239,68,68,0.2);">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="15" y1="9" x2="9" y2="15"></line>
+              <line x1="9" y1="9" x2="15" y2="15"></line>
+            </svg>
+          </div>
+          <div>
+            <div style="font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.15em; color: #E5C158; font-weight: 700;">CHRONOVA CONCIERGE</div>
+            <h4 style="font-family: var(--font-serif, 'Cormorant Garamond', serif); font-size: 1.35rem; color: #FFFFFF; margin: 0.15rem 0 0; font-weight: 500;">Cancel Commission</h4>
+          </div>
+        </div>
+        <button type="button" onclick="closeOrderCancelModal()" style="background: transparent; border: none; color: #8591A0; font-size: 1.5rem; cursor: pointer; line-height: 1; padding: 0; transition: color 0.2s;" onmouseover="this.style.color='#FFFFFF'" onmouseout="this.style.color='#8591A0'">&times;</button>
+      </div>
+      <p id="orderCancelModalMessage" style="color: #94A3B8; font-size: 0.88rem; line-height: 1.55; margin: 0 0 1.5rem;">
+        Are you sure you want to cancel this order? This action will halt fulfillment and cannot be undone.
+      </p>
+      <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+        <button type="button" onclick="closeOrderCancelModal()" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.18); color: #CBD5E1; padding: 0.6rem 1.15rem; font-size: 0.84rem; font-weight: 600; border-radius: 6px; cursor: pointer; transition: all 0.2s ease;">
+          Keep Order
+        </button>
+        <button type="button" id="confirmOrderCancelModalBtn" style="background: rgba(239,68,68,0.2); border: 1px solid #EF4444; color: #FCA5A5; padding: 0.6rem 1.35rem; font-size: 0.84rem; font-weight: 600; border-radius: 6px; cursor: pointer; transition: all 0.2s ease; box-shadow: 0 0 15px rgba(239,68,68,0.25);">
+          Yes, Cancel Order
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="{% static 'js/form_validation.js' %}"></script>
+</body>
+</html>
